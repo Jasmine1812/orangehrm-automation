@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Khai báo đây là file XML, mã hóa UTF-8 để gõ được tiếng Việt trong comment -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- Thẻ gốc của mọi file pom; các link trên giúp IntelliJ gợi ý và kiểm tra cú pháp -->
+
+    <modelVersion>4.0.0</modelVersion>
+    <!-- Phiên bản cấu trúc POM, luôn là 4.0.0 -->
+
+    <groupId>com.orangehrm</groupId>
+    <!-- Mã tổ chức/nhóm, thường viết ngược tên miền. Giữ đúng giá trị IntelliJ đã sinh cho bạn -->
+
+    <artifactId>orangehrm-automation</artifactId>
+    <!-- Tên project, trùng tên thư mục gốc -->
+
+    <version>1.0-SNAPSHOT</version>
+    <!-- Phiên bản project; SNAPSHOT = đang phát triển, chưa phát hành -->
+
+    <!-- ===================== PROPERTIES: biến dùng chung ===================== -->
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <!-- Biên dịch code theo Java 25 (khớp JDK 25 trên máy) -->
+
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Đọc file nguồn bằng UTF-8, tránh lỗi font tiếng Việt -->
+
+        <selenium.version>4.54.0</selenium.version>
+        <!-- Selenium WebDriver: điều khiển trình duyệt -->
+
+        <cucumber.version>7.34.9</cucumber.version>
+        <!-- Cucumber BDD: dùng chung cho 3 dependency Cucumber để luôn cùng version -->
+
+        <testng.version>7.12.0</testng.version>
+        <!-- TestNG: chạy test, cung cấp Assert và SoftAssert -->
+
+        <allure.version>2.35.6</allure.version>
+        <!-- Allure: tạo báo cáo test dạng web -->
+
+        <log4j.version>2.26.1</log4j.version>
+        <!-- Log4j2: ghi log ra console và file -->
+
+        <datafaker.version>2.7.0</datafaker.version>
+        <!-- DataFaker: sinh dữ liệu ngẫu nhiên (tên, email...) -->
+
+        <jackson.version>2.23.0</jackson.version>
+        <!-- Jackson: đọc file JSON test data thành object Java -->
+    </properties>
+
+    <!-- ===================== DEPENDENCIES: thư viện ===================== -->
+    <dependencies>
+
+        <!-- Selenium: không để scope test vì BasePage, DriverFactory nằm trong src/main/java -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+            <!-- ${...} = lấy giá trị biến đã khai báo ở properties -->
+        </dependency>
+
+        <!-- Cucumber Java: cung cấp @Given, @When, @Then, @Before, @After -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+            <!-- scope test = chỉ dùng được trong src/test, không đóng gói vào code chính -->
+        </dependency>
+
+        <!-- Cucumber TestNG: cho Runner kế thừa AbstractTestNGCucumberTests để chạy feature bằng TestNG -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-testng</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Cucumber PicoContainer: tự tạo TestContext và truyền vào constructor các class Step -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-picocontainer</artifactId>
+            <version>${cucumber.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- TestNG: chạy test qua testng.xml, dùng Assert/SoftAssert trong Step -->
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Allure cho Cucumber 7: plugin ghi kết quả từng scenario vào allure-results -->
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-cucumber7-jvm</artifactId>
+            <version>${allure.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Log4j API: các lớp Logger, LogManager để gọi log trong code -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+
+        <!-- Log4j Core: phần thực thi ghi log, đọc cấu hình log4j2.xml -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+
+        <!-- DataFaker: dùng trong utilities/DataFakerHelper (src/main) nên không để scope test -->
+        <dependency>
+            <groupId>net.datafaker</groupId>
+            <artifactId>datafaker</artifactId>
+            <version>${datafaker.version}</version>
+        </dependency>
+
+        <!-- Jackson Databind: dùng trong utilities/JsonHelper để đọc employee.json, user.json -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+    </dependencies>
+
+    <!-- ===================== BUILD: cách Maven biên dịch và chạy test ===================== -->
+    <build>
+        <plugins>
+
+            <!-- Plugin biên dịch code Java -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.1</version>
+                <!-- Bản 3.14 trở lên hỗ trợ Java 25; tự đọc maven.compiler.release ở properties -->
+            </plugin>
+
+            <!-- Plugin chạy test khi gõ: mvn test -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.6</version>
+                <configuration>
+                    <suiteXmlFiles>
+                        <suiteXmlFile>testng.xml</suiteXmlFile>
+                        <!-- Chạy test theo file testng.xml ở thư mục gốc -->
+                    </suiteXmlFiles>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>
