@@ -1,0 +1,286 @@
+package commons;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
+// Chọn đúng của Selenium, không chọn java.util.NoSuchElementException
+import org.openqa.selenium.NoSuchElementException;
+// Chọn đúng của Selenium, không chọn java.util.concurrent.TimeoutException
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+// Duration: kiểu thời gian của Java, Selenium 4 dùng thay cho số giây
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Lớp cha của mọi page object, bọc các thao tác Selenium dùng chung.
+ */
+// abstract: không cho new BasePage() trực tiếp, chỉ để page con kế thừa
+public abstract class BasePage {
+    // protected: page con dùng được; final: gán một lần, không đổi sang driver khác
+    protected final WebDriver driver;
+    // private: chỉ các hàm wait trong BasePage dùng
+    private final WebDriverWait longWait;
+    // Wait ngắn, dùng để kiểm tra element có hiển thị không
+    private final WebDriverWait shortWait;
+
+    // protected: chỉ page con gọi được, qua super(driver)
+    protected BasePage(WebDriver driver) {
+        // this.driver là biến của class, driver là tham số truyền vào
+        this.driver = driver;
+        // Chờ tối đa LONG_TIMEOUT giây, điều kiện đạt sớm thì chạy tiếp ngay
+        this.longWait = new WebDriverWait(driver, Duration.ofSeconds(GlobalConstants.LONG_TIMEOUT));
+        // Chờ tối đa SHORT_TIMEOUT giây
+        this.shortWait = new WebDriverWait(driver, Duration.ofSeconds(GlobalConstants.SHORT_TIMEOUT));
+    }
+
+    // ===== Locator =====
+
+    // Chuyển chuỗi "css=..." thành By; private vì chỉ BasePage cần dùng
+    private By getByLocator(String locator, String... params) {
+        // Có params thì thay vào %s; không có thì giữ nguyên, tránh lỗi nếu locator chứa ký tự %
+        String fullLocator = params.length == 0 ? locator : String.format(locator, (Object[]) params);
+
+        // Số 2: chỉ cắt ở dấu = đầu tiên, giữ nguyên các dấu = phía sau của XPath
+        String[] parts = fullLocator.split("=", 2);
+
+        // Không có dấu = nghĩa là quên viết tiền tố
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Locator thiếu tiền tố: " + fullLocator
+                    + ". Chỉ dùng: css=, xpath=, id=, name=, class=");
+        }
+
+        // Đưa về chữ thường để "CSS=", "Css=" đều dùng được
+        String prefix = parts[0].trim().toLowerCase();
+        String value = parts[1].trim();
+
+        // Mỗi tiền tố ứng với một kiểu By
+        return switch (prefix) {
+            case "css" -> By.cssSelector(value);
+            case "xpath" -> By.xpath(value);
+            case "id" -> By.id(value);
+            case "name" -> By.name(value);
+            case "class" -> By.className(value);
+            // Tiền tố lạ thì báo lỗi, kèm locator để biết sai ở đâu
+            default -> throw new IllegalArgumentException("Tiền tố không hỗ trợ: " + prefix
+                    + " trong locator: " + fullLocator + ". Chỉ dùng: css=, xpath=, id=, name=, class=");
+        };
+    }
+
+    // ===== Wait =====
+
+    // Chờ element hiển thị rồi trả về element đó
+    protected WebElement waitForElementVisible(String locator, String... params) {
+        return longWait.until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator, params)));
+    }
+
+    // Chờ element hiển thị và không bị disabled
+    protected WebElement waitForElementClickable(String locator, String... params) {
+        return longWait.until(ExpectedConditions.elementToBeClickable(getByLocator(locator, params)));
+    }
+
+    // Chờ element biến mất (ví dụ icon loading); quá LONG_TIMEOUT thì ném TimeoutException
+    protected boolean waitForElementInvisible(String locator, String... params) {
+        return longWait.until(ExpectedConditions.invisibilityOfElementLocated(getByLocator(locator, params)));
+    }
+
+    // ===== Thao tác =====
+
+    // Chờ click được rồi mới click
+    protected void clickToElement(String locator, String... params) {
+        waitForElementClickable(locator, params).click();
+    }
+
+    // value đứng trước params vì varargs phải là tham số cuối cùng
+    protected void sendKeyToElement(String locator, String value, String... params) {
+        // Giữ element trong biến để chỉ phải tìm một lần
+        WebElement element = waitForElementVisible(locator, params);
+        // Ctrl + A rồi Delete: xóa giá trị cũ, ổn định hơn clear() với ô nhập Vue của OrangeHRM
+        element.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.DELETE);
+        element.sendKeys(value);
+    }
+
+    // ===== Lấy dữ liệu =====
+
+    // Lấy text đang hiển thị của element
+    protected String getElementText(String locator, String... params) {
+        return waitForElementVisible(locator, params).getText();
+    }
+
+    // ===== Kiểm tra =====
+
+    // Chỉ trả true/false, không assert; assert nằm ở step
+    protected boolean isElementDisplayed(String locator, String... params) {
+        try {
+            // Dùng shortWait để không chờ lâu khi element không có
+            shortWait.until(ExpectedConditions.visibilityOfElementLocated(getByLocator(locator, params)));
+            return true;
+            // Hết thời gian mà chưa hiển thị thì coi như không hiển thị
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    // ===== Trang =====
+
+    // Mở một địa chỉ
+    protected void openPageUrl(String url) {
+        driver.get(url);
+    }
+
+    // Lấy tiêu đề trang
+    protected String getPageTitle() {
+        return driver.getTitle();
+    }
+
+    // Lấy địa chỉ hiện tại
+    protected String getPageUrl() {
+        return driver.getCurrentUrl();
+    }
+
+    // Tải lại trang
+    protected void refreshCurrentPage() {
+        driver.navigate().refresh();
+    }
+
+    // ===== Wait bổ sung =====
+
+    // Chờ element có trong HTML, không cần hiển thị (radio, checkbox, input file bị ẩn)
+    protected WebElement waitForElementPresence(String locator, String... params) {
+        return longWait.until(ExpectedConditions.presenceOfElementLocated(getByLocator(locator, params)));
+    }
+
+    // Chờ tất cả element khớp locator hiển thị
+    protected List<WebElement> waitForListElementVisible(String locator, String... params) {
+        return longWait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(getByLocator(locator, params)));
+    }
+
+    // ===== Danh sách =====
+
+    // Đếm ngay số element, không chờ; không có thì trả 0
+    protected int getListElementSize(String locator, String... params) {
+        return driver.findElements(getByLocator(locator, params)).size();
+    }
+
+    // Lấy text của tất cả element
+    protected List<String> getListElementText(String locator, String... params) {
+        List<String> texts = new ArrayList<>();
+        for (WebElement element : waitForListElementVisible(locator, params)) {
+            texts.add(element.getText().trim());
+        }
+        return texts;
+    }
+
+    // ===== Lấy giá trị =====
+
+    // Lấy thuộc tính viết trong HTML, ví dụ placeholder
+    protected String getElementAttributeValue(String locator, String attributeName, String... params) {
+        return waitForElementPresence(locator, params).getDomAttribute(attributeName);
+    }
+
+    // Lấy giá trị đang có trong ô nhập: getText() của input luôn rỗng nên phải lấy property value
+    protected String getTextboxValue(String locator, String... params) {
+        return waitForElementVisible(locator, params).getDomProperty("value");
+    }
+
+    // ===== Dropdown (OrangeHRM dùng div, không dùng thẻ select) =====
+
+    // Chọn một giá trị; params chỉ áp dụng cho parentLocator
+    protected void selectItemInCustomDropdown(String parentLocator, String itemLocator, String expectedItem,
+                                              String... params) {
+        // Mở dropdown
+        clickToElement(parentLocator, params);
+        // Gom các giá trị đã duyệt để in ra khi không tìm thấy
+        List<String> itemTexts = new ArrayList<>();
+        for (WebElement item : waitForListElementVisible(itemLocator)) {
+            String itemText = item.getText().trim();
+            if (itemText.equals(expectedItem)) {
+                item.click();
+                // Chọn được rồi thì thoát hàm
+                return;
+            }
+            itemTexts.add(itemText);
+        }
+        // Duyệt hết mà không thấy thì báo lỗi, không im lặng bỏ qua
+        throw new NoSuchElementException("Không có '" + expectedItem
+                + "' trong dropdown. Các giá trị hiện có: " + itemTexts);
+    }
+
+    // Lấy giá trị đang chọn
+    protected String getSelectedItemInCustomDropdown(String parentLocator, String... params) {
+        return getElementText(parentLocator, params).trim();
+    }
+
+    // Lấy tất cả giá trị trong dropdown
+    protected List<String> getAllItemsInCustomDropdown(String parentLocator, String itemLocator, String... params) {
+        // Mở dropdown để các giá trị xuất hiện trong HTML
+        clickToElement(parentLocator, params);
+        List<String> items = getListElementText(itemLocator);
+        // Click lần nữa để đóng
+        clickToElement(parentLocator, params);
+        return items;
+    }
+
+    // ===== Checkbox, radio =====
+
+    // Chưa chọn thì mới click; dùng JS vì input thật bị ẩn
+    protected void checkToCheckboxRadio(String locator, String... params) {
+        if (!isElementSelected(locator, params)) {
+            clickToElementByJS(locator, params);
+        }
+    }
+
+    // Đang chọn thì mới click để bỏ chọn
+    protected void uncheckToCheckbox(String locator, String... params) {
+        if (isElementSelected(locator, params)) {
+            clickToElementByJS(locator, params);
+        }
+    }
+
+    // Kiểm tra checkbox/radio đang được chọn
+    protected boolean isElementSelected(String locator, String... params) {
+        return waitForElementPresence(locator, params).isSelected();
+    }
+
+    // ===== JavaScript =====
+
+    // Click bằng JS, chỉ dùng khi click thường không được
+    protected void clickToElementByJS(String locator, String... params) {
+        WebElement element = waitForElementPresence(locator, params);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
+    }
+
+    // Cuộn để element nằm giữa màn hình
+    protected void scrollToElement(String locator, String... params) {
+        WebElement element = waitForElementPresence(locator, params);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+    }
+
+    // ===== Kiểm tra bổ sung =====
+
+    // true khi element ẩn hoặc không có; vẫn hiển thị sau SHORT_TIMEOUT thì trả false
+    protected boolean isElementUndisplayed(String locator, String... params) {
+        try {
+            return shortWait.until(ExpectedConditions.invisibilityOfElementLocated(getByLocator(locator, params)));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    // ===== Upload =====
+
+    // Gửi đường dẫn file vào input type=file; nhiều file thì nối bằng \n
+    protected void uploadFiles(String locator, String... fileNames) {
+        List<String> filePaths = new ArrayList<>();
+        for (String fileName : fileNames) {
+            filePaths.add(GlobalConstants.UPLOAD_PATH + fileName);
+        }
+        // Input file thường bị ẩn nên chỉ chờ presence
+        waitForElementPresence(locator).sendKeys(String.join("\n", filePaths));
+    }
+}
