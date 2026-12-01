@@ -104,7 +104,8 @@ public class DriverFactory {
                 // Windows dùng taskkill, Linux/Mac dùng pkill
                 ProcessBuilder builder = isWindows
                         ? new ProcessBuilder("taskkill", "/F", "/IM", name + ".exe", "/T")
-                        : new ProcessBuilder("pkill", "-f", name);
+                        // -x: chỉ kill tiến trình có tên trùng khớp hoàn toàn, không kill nhầm lệnh khác có nhắc tên driver
+                        : new ProcessBuilder("pkill", "-x", name);
                 // Chạy lệnh và chờ chạy xong
                 builder.start().waitFor();
             } catch (Exception e) {

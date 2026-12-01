@@ -41,8 +41,10 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
 - [x] Dọn: đã xóa package `com.orangehrm` thừa và các hàm `main` tạm.
 - [x] Bước 4: `commons/GlobalConstants` (SHORT_TIMEOUT, LONG_TIMEOUT, PROJECT_PATH, UPLOAD_PATH) + `commons/BasePage`
       (`getByLocator`, wait, click/sendKey, text/giá trị, list, custom dropdown, checkbox/radio, JS/scroll, upload).
-      Đã chạy thử Chrome + Firefox headless trên site demo. Chưa thử: Edge, upload nhiều file, tiền tố `class=`. Chưa commit.
+      Đã chạy thử Chrome + Firefox headless trên site demo. Chưa thử: Edge, upload nhiều file, tiền tố `class=`. Đã commit (c2c64c8).
       Lưu ý: `getListElementSize` không chờ, phải chờ bảng/list load xong rồi mới gọi (từng trả 0 khi gọi sớm).
       Firefox snap không đọc được file upload ở /tmp, để file trong project.
-- [ ] **Tiếp theo** Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext, ScenarioContext).
-- [ ] Bước 6–9: theo skill.
+- [x] Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext,
+      ScenarioContext). `mvn clean test` 4/4 pass trên Chrome + Firefox headless. Edge chưa thử. Chưa commit.
+- [x] `DriverFactory.killDriverProcesses` đổi `pkill -f` sang `pkill -x` (tránh kill nhầm). Đã chạy lại 4/4. Chưa commit.
+- [ ] **Tiếp theo** Bước 6–9: theo skill.

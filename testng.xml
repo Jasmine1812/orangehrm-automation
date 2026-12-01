@@ -1,5 +1,10 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <!-- Khai báo cấu trúc file TestNG để IntelliJ gợi ý -->
 <suite name="OrangeHRM">
-    <!-- Suite tạm để rỗng; bước 5 sẽ thêm <test> chứa LoginRunner -->
+    <!-- Mỗi module một thẻ test, trỏ tới runner của module đó -->
+    <test name="Login">
+        <classes>
+            <class name="runners.LoginRunner"/>
+        </classes>
+    </test>
 </suite>
