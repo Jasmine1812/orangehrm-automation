@@ -7,7 +7,8 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
 ## Cách làm việc với tôi
 - Trả lời bằng tiếng Việt.
 - Tôi muốn **tự gõ code để nhớ lâu**. Mặc định: giải thích việc cần làm, tên class/hàm, lý do,
-  và chỉ đưa khung code ngắn. **Không tự sửa hay tạo file code** trừ khi tôi yêu cầu rõ ("viết full", "sửa giúp").
+  và hiển thị code trọn file hoặc cả khung trong câu trả lời để tôi tự gõ.
+  **Không tự sửa hay tạo file code** trừ khi tôi yêu cầu rõ ("gõ giúp", "sửa giúp").
 - Khi viết code có giải thích: đặt **comment ở dòng ngay trước** dòng code cần giải thích (không đặt sau).
 - Được phép tự chạy lệnh để kiểm tra: `mvn clean compile`, `mvn test`, chạy hàm `main` tạm, `git status`, `git log`,
   đọc stack trace. Khi gặp lỗi: tìm nguyên nhân, giải thích, rồi đề xuất cách sửa để tôi tự sửa.
@@ -28,19 +29,20 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 27/11/2026)
+## Tiến độ (cập nhật 01/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
 - [x] Bước 3: `driver/BrowserList` (CHROME, FIREFOX, EDGE) + `driver/DriverFactory`
       (ThreadLocal, initDriver, getDriver, quitDriver, killDriverProcesses, options tắt password manager, headless).
       Chrome chạy được.
-- [ ] **Đang vướng:** Firefox báo `SessionNotCreatedException ... Response code 400` khi chạy `main` tạm trong
-      DriverFactory. Nghi do Firefox cài bằng snap trên Ubuntu. Việc đầu tiên: kiểm tra `which firefox`,
-      `snap list firefox`, đọc message đầy đủ, rồi đề xuất cách sửa. Edge chưa thử.
-- [ ] Dọn: `src/test/java` còn package `com.orangehrm` thừa (từ lúc tạo project) — xóa nếu rỗng.
-      Xóa các hàm `main` tạm trong ConfigReader/DriverFactory nếu còn.
-- [ ] Bước 4: `commons/BasePage` (`getByLocator` + các hàm bọc Selenium, explicit wait lấy timeout từ config),
-      `commons/GlobalConstants`.
-- [ ] Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext, ScenarioContext).
+      Firefox snap: trỏ `firefox.binary` trong config (đọc bằng `ConfigReader.getOptional`). Đã commit (e8654c4).
+      Firefox: người dùng báo xong bước 3, Claude chưa tự chạy lại. Edge chưa thử trên máy này (không thấy lệnh microsoft-edge).
+- [x] Dọn: đã xóa package `com.orangehrm` thừa và các hàm `main` tạm.
+- [x] Bước 4: `commons/GlobalConstants` (SHORT_TIMEOUT, LONG_TIMEOUT, PROJECT_PATH, UPLOAD_PATH) + `commons/BasePage`
+      (`getByLocator`, wait, click/sendKey, text/giá trị, list, custom dropdown, checkbox/radio, JS/scroll, upload).
+      Đã chạy thử Chrome + Firefox headless trên site demo. Chưa thử: Edge, upload nhiều file, tiền tố `class=`. Chưa commit.
+      Lưu ý: `getListElementSize` không chờ, phải chờ bảng/list load xong rồi mới gọi (từng trả 0 khi gọi sớm).
+      Firefox snap không đọc được file upload ở /tmp, để file trong project.
+- [ ] **Tiếp theo** Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext, ScenarioContext).
 - [ ] Bước 6–9: theo skill.
