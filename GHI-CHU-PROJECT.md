@@ -45,6 +45,6 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       Lưu ý: `getListElementSize` không chờ, phải chờ bảng/list load xong rồi mới gọi (từng trả 0 khi gọi sớm).
       Firefox snap không đọc được file upload ở /tmp, để file trong project.
 - [x] Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext,
-      ScenarioContext). `mvn clean test` 4/4 pass trên Chrome + Firefox headless. Edge chưa thử. Chưa commit.
-- [x] `DriverFactory.killDriverProcesses` đổi `pkill -f` sang `pkill -x` (tránh kill nhầm). Đã chạy lại 4/4. Chưa commit.
+      ScenarioContext). `mvn clean test` 4/4 pass trên Chrome + Firefox headless. Edge chưa thử. Đã commit (3fa9996).
+- [x] `DriverFactory.killDriverProcesses` đổi `pkill -f` sang `pkill -x` (tránh kill nhầm). Đã chạy lại 4/4. Đã commit (3fa9996).
 - [ ] **Tiếp theo** Bước 6–9: theo skill.
