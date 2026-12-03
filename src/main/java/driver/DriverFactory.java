@@ -1,7 +1,10 @@
 package driver;
-// Đọc browser, headless từ config.properties hoặc -D
 
+// Đọc browser, headless từ config.properties hoặc -D
 import config.ConfigReader;
+// Log4j2: LogManager tạo logger, Logger dùng để ghi log
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 // Interface chung cho mọi loại trình duyệt
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -20,6 +23,9 @@ import java.util.Map;
  * Mỗi luồng (thread) giữ một driver riêng trong ThreadLocal, sẵn sàng cho chạy song song.
  */
 public class DriverFactory {
+
+    // Mỗi class một logger, tên logger = tên class (hiện ở %c{1} trong pattern log4j2.xml)
+    private static final Logger log = LogManager.getLogger(DriverFactory.class);
 
     // ThreadLocal: mỗi luồng chạy test có một ô nhớ riêng, driver của luồng này không đè lên luồng khác
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
@@ -54,6 +60,9 @@ public class DriverFactory {
         if (!headless) {
             driver.manage().window().maximize();
         }
+
+        // {} là chỗ điền tham số, Log4j tự ghép chuỗi, không cần dùng dấu +
+        log.info("Mở trình duyệt {} (headless = {})", browser, headless);
 
         // Lưu driver vào ô nhớ của luồng hiện tại
         DRIVER.set(driver);
@@ -110,7 +119,8 @@ public class DriverFactory {
                 builder.start().waitFor();
             } catch (Exception e) {
                 // Không có tiến trình nào để kill thì bỏ qua, không làm fail test
-                System.out.println("Không kill được " + name + ": " + e.getMessage());
+                // warn: có vấn đề nhưng không làm fail test
+                log.warn("Không kill được {}: {}", name, e.getMessage());
             }
         }
     }

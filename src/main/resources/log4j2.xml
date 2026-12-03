@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- status="WARN": chỉ báo lỗi của chính Log4j khi đọc file cấu hình này -->
+<Configuration status="WARN">
+    <Properties>
+        <!-- yyyy chữ thường = năm; YYYY hoa là "năm theo tuần", cuối tháng 12 có thể nhảy sang năm sau -->
+        <!-- %t = tên thread, cần khi bật chạy song song; %c{1} = tên class ngắn -->
+        <Property name="pattern">[%d{dd-MM-yyyy HH:mm:ss.SSS}] [%-5level] [%t] %c{1} - %msg%n</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Ghi ra console của IntelliJ / terminal -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${pattern}"/>
+        </Console>
+
+        <!-- Ghi ra file; append="false": mỗi lần chạy ghi đè, file không phình to -->
+        <File name="File" fileName="logs/orangehrm.log" append="false">
+            <PatternLayout pattern="${pattern}"/>
+        </File>
+    </Appenders>
+
+    <Loggers>
+        <!-- Mức info trở lên (info, warn, error) được ghi ra cả Console và File -->
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+</Configuration>

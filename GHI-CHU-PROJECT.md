@@ -47,4 +47,15 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
 - [x] Bước 5: Login chạy trọn luồng (PageUI, PageObject, PageGenerator, feature, Steps, Runner, Hooks, TestContext,
       ScenarioContext). `mvn clean test` 4/4 pass trên Chrome + Firefox headless. Edge chưa thử. Đã commit (3fa9996).
 - [x] `DriverFactory.killDriverProcesses` đổi `pkill -f` sang `pkill -x` (tránh kill nhầm). Đã chạy lại 4/4. Đã commit (3fa9996).
-- [ ] **Tiếp theo** Bước 6–9: theo skill.
+- [x] Bước 6: Allure + log4j2, chụp ảnh khi fail, chạy lại test fail (03/12/2026). Chưa commit.
+    - A. Log4j2: `log4j-slf4j2-impl` (pom), `src/main/resources/log4j2.xml` (Console + `logs/orangehrm.log`),
+      logger trong `DriverFactory` và `Hooks`.
+    - B. Allure: `allure.properties` (`target/allure-results`), plugin trong `LoginRunner`, `Hooks` chụp ảnh khi fail
+      (`@After(order = 1)`, đóng browser ở `order = 0`). Allure CLI 2.46.2 ở `~/tools/allure-2.46.2` (PATH trong ~/.bashrc).
+    - C. `RerunFailedRunner` đọc `@target/rerun/login.txt`, không có trong testng.xml.
+      Chạy: `mvn clean test` rồi `mvn test -Dtest=RerunFailedRunner` (không `clean`).
+    - Đã chạy Chrome headless: ép fail Login_01 bằng `-Dadmin.password=WrongPass` thì có ảnh trong Allure,
+      file rerun ghi `login.feature:8`, chạy lại pass, Allure gộp vào Retries. File rerun rỗng thì runner chạy 0 test, không lỗi.
+      Chưa chạy lại Firefox cho bước này.
+    - Bước 8: hook dọn dữ liệu cần `order` > 0 (chạy trước khi đóng browser); thêm file rerun mỗi module vào `RerunFailedRunner`.
+- [ ] Bước 7–9: theo skill.

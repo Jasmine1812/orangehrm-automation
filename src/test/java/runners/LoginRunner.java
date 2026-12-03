@@ -11,8 +11,10 @@ import io.cucumber.testng.CucumberOptions;
         plugin = {
                 "pretty",
                 "html:target/cucumber/login.html",
-                // Ghi lại scenario fail để chạy lại ở Bước 6
-                "rerun:target/rerun/login.txt"
+                // Ghi lại scenario fail để RerunFailedRunner chạy lại
+                "rerun:target/rerun/login.txt",
+                // Allure ghi kết quả từng scenario/step vào target/allure-results
+                "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"
         }
 )
 public class LoginRunner extends AbstractTestNGCucumberTests {
