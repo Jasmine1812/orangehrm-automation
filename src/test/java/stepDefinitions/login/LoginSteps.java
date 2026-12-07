@@ -41,7 +41,7 @@ public class LoginSteps {
     @Then("the page header should be {string}")
     public void thePageHeaderShouldBe(String expectedHeader) {
         // TestNG: giá trị thực tế trước, mong đợi sau
-        Assert.assertEquals(dashboardPage.getHeaderText(), expectedHeader, "[Login] - page header");
+        Assert.assertEquals(dashboardPage.getPageHeaderText(), expectedHeader, "[Login] - page header");
     }
 
     @Then("the login error message should be {string}")

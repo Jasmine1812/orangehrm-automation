@@ -3,16 +3,13 @@ package commons;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
-// Chọn đúng của Selenium, không chọn java.util.NoSuchElementException
 import org.openqa.selenium.NoSuchElementException;
-// Chọn đúng của Selenium, không chọn java.util.concurrent.TimeoutException
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-// Duration: kiểu thời gian của Java, Selenium 4 dùng thay cho số giây
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -282,5 +279,112 @@ public abstract class BasePage {
         }
         // Input file thường bị ẩn nên chỉ chờ presence
         waitForElementPresence(locator).sendKeys(String.join("\n", filePaths));
+    }
+
+    // ===== Wait bổ sung: nhiều element =====
+
+    // Chờ tất cả element khớp locator ẩn hoặc biến mất; không có element nào thì qua luôn
+    protected boolean waitForListElementInvisible(String locator, String... params) {
+        // Lấy danh sách ngay lúc gọi; element bị xóa khỏi trang cũng tính là đã ẩn
+        List<WebElement> elements = driver.findElements(getByLocator(locator, params));
+        return longWait.until(ExpectedConditions.invisibilityOfAllElements(elements));
+    }
+
+    // ===== Trang: dùng chung cho mọi page =====
+
+    // Chờ tất cả icon loading biến mất
+    public void waitForLoadingSpinnerInvisible() {
+        waitForListElementInvisible(BasePageUI.LOADING_SPINNER);
+    }
+
+    // Lấy tiêu đề trang trên thanh trên cùng
+    public String getPageHeaderText() {
+        return getElementText(BasePageUI.PAGE_HEADER);
+    }
+
+    // Click một link chuyển trang rồi chờ trang mới load xong
+    private void clickAndWaitForPageLoad(String locator, String... params) {
+        // Giữ lại element để lát nữa kiểm tra nó đã stale chưa
+        WebElement element = waitForElementClickable(locator, params);
+        element.click();
+        // Element cũ stale nghĩa là trang cũ đã bị thay, đã bắt đầu sang trang mới
+        longWait.until(ExpectedConditions.stalenessOf(element));
+        // Tiêu đề hiện ra nghĩa là khung trang mới đã vẽ xong
+        waitForElementVisible(BasePageUI.PAGE_HEADER);
+        // Lúc này vẫn còn spinner tải dữ liệu, chờ chúng biến mất
+        waitForLoadingSpinnerInvisible();
+    }
+
+    // ===== Menu =====
+
+    // Mở menu bên trái, trả về đúng page truyền vào: openSidebarMenu("PIM", EmployeeListPageObject.class)
+    public <T extends BasePage> T openSidebarMenu(String menuName, Class<T> pageClass) {
+        clickAndWaitForPageLoad(BasePageUI.SIDEBAR_MENU_BY_NAME, menuName);
+        return PageGenerator.getPage(pageClass, driver);
+    }
+
+    // Mở tab trên topbar của module: openTopbarMenu("Add Employee", AddEmployeePageObject.class)
+    public <T extends BasePage> T openTopbarMenu(String menuName, Class<T> pageClass) {
+        clickAndWaitForPageLoad(BasePageUI.TOPBAR_MENU_BY_NAME, menuName);
+        return PageGenerator.getPage(pageClass, driver);
+    }
+
+    // ===== Component: textbox =====
+
+    // Nhập vào ô theo label, ví dụ "Employee Id"
+    public void inputToTextboxByLabel(String label, String value) {
+        sendKeyToElement(BasePageUI.TEXTBOX_BY_LABEL, value, label);
+    }
+
+    public String getTextboxValueByLabel(String label) {
+        return getTextboxValue(BasePageUI.TEXTBOX_BY_LABEL, label);
+    }
+
+    // protected: name là thuộc tính kỹ thuật, page object bọc lại thành hàm có tên rõ
+    protected void inputToTextboxByName(String name, String value) {
+        sendKeyToElement(BasePageUI.TEXTBOX_BY_NAME, value, name);
+    }
+
+    protected String getTextboxValueByName(String name) {
+        return getTextboxValue(BasePageUI.TEXTBOX_BY_NAME, name);
+    }
+
+    // ===== Component: dropdown =====
+
+    // Chọn giá trị trong dropdown theo label, ví dụ ("Nationality", "Vietnamese")
+    public void selectItemInDropdownByLabel(String label, String item) {
+        selectItemInCustomDropdown(BasePageUI.DROPDOWN_BY_LABEL, BasePageUI.DROPDOWN_ITEM, item, label);
+    }
+
+    public String getSelectedItemInDropdownByLabel(String label) {
+        return getSelectedItemInCustomDropdown(BasePageUI.DROPDOWN_BY_LABEL, label);
+    }
+
+    // ===== Component: radio =====
+
+    // Chọn radio theo chữ bên cạnh, ví dụ "Male"
+    public void checkToRadioByLabel(String label) {
+        checkToCheckboxRadio(BasePageUI.RADIO_BY_LABEL, label);
+    }
+
+    public boolean isRadioSelectedByLabel(String label) {
+        return isElementSelected(BasePageUI.RADIO_BY_LABEL, label);
+    }
+
+    // ===== Nút và thông báo =====
+
+    // Bấm nút theo chữ, ví dụ "Save", "Add", "Search"
+    public void clickToButtonByText(String buttonText) {
+        clickToElement(BasePageUI.BUTTON_BY_TEXT, buttonText);
+    }
+
+    // Lấy nội dung toast; step so sánh với text kỳ vọng trong test data
+    public String getSuccessToastMessage() {
+        return getElementText(BasePageUI.SUCCESS_TOAST_MESSAGE);
+    }
+
+    // Lấy lỗi dưới ô theo label, ví dụ "Required"
+    public String getFieldErrorMessageByLabel(String label) {
+        return getElementText(BasePageUI.FIELD_ERROR_BY_LABEL, label);
     }
 }

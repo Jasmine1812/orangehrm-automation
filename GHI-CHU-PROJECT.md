@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 01/12/2026)
+## Tiến độ (cập nhật 07/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -58,4 +58,14 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       file rerun ghi `login.feature:8`, chạy lại pass, Allure gộp vào Retries. File rerun rỗng thì runner chạy 0 test, không lỗi.
       Chưa chạy lại Firefox cho bước này.
     - Bước 8: hook dọn dữ liệu cần `order` > 0 (chạy trước khi đóng browser); thêm file rerun mỗi module vào `RerunFailedRunner`.
-- [ ] Bước 7–9: theo skill.
+- [x] Bước 7: `commons/BasePageUI` + hàm component và menu trong `BasePage` (07/12/2026). Chưa commit.
+    - BasePage thêm: `waitForListElementInvisible`, `waitForLoadingSpinnerInvisible`, `getPageHeaderText`,
+      `openSidebarMenu`/`openTopbarMenu(String, Class<T>)`, textbox/dropdown/radio theo label (public),
+      textbox theo name (protected), `clickToButtonByText`, `getSuccessToastMessage`, `getFieldErrorMessageByLabel`.
+    - Chuyển trang (`clickAndWaitForPageLoad`): chờ element cũ stale, rồi chờ tiêu đề, rồi chờ tất cả spinner
+      (Dashboard có 6 spinner nên phải chờ cả list).
+    - Xóa `DashboardPageUI`; `LoginSteps` dùng `getPageHeaderText()`. `mvn clean test` 4/4 pass (Chrome headless).
+    - Locator đã thử trên site demo, trừ toast (kiểm ở Bước 8). Hàm component chưa có test gọi, Bước 8 là lần chạy thật đầu.
+    - Lưu ý: My Info có 2 nút Save (`clickToButtonByText` bấm nút đầu); label có dấu `'` làm hỏng XPath, dùng locator riêng.
+    - Để sau: checkbox theo label, nút gạt "Create Login Details" (PIM), menu con topbar (Leave).
+- [ ] Bước 8–9: theo skill.
