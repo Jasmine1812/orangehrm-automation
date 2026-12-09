@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 07/12/2026)
+## Tiến độ (cập nhật 09/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -68,4 +68,11 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Locator đã thử trên site demo, trừ toast (kiểm ở Bước 8). Hàm component chưa có test gọi, Bước 8 là lần chạy thật đầu.
     - Lưu ý: My Info có 2 nút Save (`clickToButtonByText` bấm nút đầu); label có dấu `'` làm hỏng XPath, dùng locator riêng.
     - Để sau: checkbox theo label, nút gạt "Create Login Details" (PIM), menu con topbar (Leave).
+- [x] Login_01 đến Login_05 theo bảng tính "OrangeHRM - Test Cases" (09/12/2026).
+    - Login_01 thêm kiểm URL chứa `/dashboard/index`; Login_02 thêm kiểm "vẫn ở trang login" (`isLoginButtonDisplayed`).
+    - Login_04 Logout: `logoutToSystem(Class<T>)` trong BasePage + `USER_DROPDOWN`, `USER_DROPDOWN_LINK_BY_TEXT` trong BasePageUI.
+    - Login_05 mở thẳng URL Dashboard khi chưa đăng nhập: `openPageUrl` chuyển sang public.
+    - `mvn clean test` 6/6 pass (Chrome headless). Chưa chạy Firefox, Edge.
+    - Bảng tính: cột Trạng thái Login_01 đến Login_05 đã đổi sang Pass (theo lần chạy Chrome headless).
+    - Còn lệch với bảng tính: Login_02 trong code có thêm dòng sai username (bảng tính chỉ có sai mật khẩu).
 - [ ] Bước 8–9: theo skill.
