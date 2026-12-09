@@ -126,7 +126,7 @@ public abstract class BasePage {
     // ===== Trang =====
 
     // Mở một địa chỉ
-    protected void openPageUrl(String url) {
+    public void openPageUrl(String url) {
         driver.get(url);
     }
 
@@ -136,7 +136,7 @@ public abstract class BasePage {
     }
 
     // Lấy địa chỉ hiện tại
-    protected String getPageUrl() {
+    public String getPageUrl() {
         return driver.getCurrentUrl();
     }
 
@@ -386,5 +386,11 @@ public abstract class BasePage {
     // Lấy lỗi dưới ô theo label, ví dụ "Required"
     public String getFieldErrorMessageByLabel(String label) {
         return getElementText(BasePageUI.FIELD_ERROR_BY_LABEL, label);
+    }
+
+    public <T extends BasePage> T logoutToSystem(Class<T> pageClass) {
+        clickToElement(BasePageUI.USER_DROPDOWN);
+        clickToElement(BasePageUI.USER_DROPDOWN_LINK_BY_TEXT, "Logout");
+        return PageGenerator.getPage(pageClass, driver);
     }
 }

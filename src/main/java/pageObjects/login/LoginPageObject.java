@@ -41,4 +41,8 @@ public class LoginPageObject extends BasePage {
     public String getFieldErrorMessage(String fieldName) {
         return getElementText(LoginPageUI.FIELD_ERROR_MESSAGE, fieldName);
     }
+
+    public boolean isLoginButtonDisplayed() {
+        return isElementDisplayed(LoginPageUI.LOGIN_BUTTON);
+    }
 }

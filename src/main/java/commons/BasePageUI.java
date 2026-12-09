@@ -5,7 +5,7 @@ package commons;
  */
 public final class BasePageUI {
     // Tiêu đề trang trên thanh trên cùng (Dashboard, PIM, Admin...)
-    public static final String PAGE_HEADER = "css=.oxd-topbar-header-breadcrumb h6";
+    public static final String PAGE_HEADER = "xpath=//*[contains(@class,'oxd-topbar-header-breadcrumb-module')]";
     // Icon loading; một trang có thể có nhiều cái (Dashboard có 6)
     public static final String LOADING_SPINNER = "css=.oxd-loading-spinner";
 
@@ -34,6 +34,12 @@ public final class BasePageUI {
     public static final String BUTTON_BY_TEXT = "xpath=//button[normalize-space()='%s']";
     // Nội dung toast thành công, ví dụ "Successfully Saved"
     public static final String SUCCESS_TOAST_MESSAGE = "css=.oxd-toast--success .oxd-text--toast-message";
+
+    // ===== Menu user (góc phải trên) =====
+    // Icon mũi tên cạnh tên user ở góc phải trên; bấm vào thì mở menu user
+    public static final String USER_DROPDOWN = "xpath=//div[@class='oxd-topbar-header']//i[contains(@class,'oxd-userdropdown-icon')]";
+    // Mục trong menu user; %s là chữ của mục: About, Support, Change Password, Logout
+    public static final String USER_DROPDOWN_LINK_BY_TEXT = "xpath=//a[@class='oxd-userdropdown-link' and text()='%s']";
 
     private BasePageUI() {
     }
