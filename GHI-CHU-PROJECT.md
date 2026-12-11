@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 09/12/2026)
+## Tiến độ (cập nhật 10/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -75,4 +75,18 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - `mvn clean test` 6/6 pass (Chrome headless). Chưa chạy Firefox, Edge.
     - Bảng tính: cột Trạng thái Login_01 đến Login_05 đã đổi sang Pass (theo lần chạy Chrome headless).
     - Còn lệch với bảng tính: Login_02 trong code có thêm dòng sai username (bảng tính chỉ có sai mật khẩu).
-- [ ] Bước 8–9: theo skill.
+- [x] Bước 8 - PIM_01 đến PIM_08 theo bảng tính (10/12/2026). Chưa commit.
+    - Mới: `models/Employee` (record, `withLastName`, `fullName`), `models/SystemUser`, `utilities/DataFakerHelper`
+      (họ + 4 chữ số để không trùng tên; Employee Id "E" + 8 số theo thời gian; username "user" + 8 số).
+    - PIM: `AddEmployeePageObject`, `PersonalDetailsPageObject`, `EmployeeListPageObject` + `AddEmployeePageUI`, `EmployeeListPageUI`;
+      `PimSteps`, `pim.feature`, `PimRunner`; testng.xml có thêm PIM; `RerunFailedRunner` đọc thêm `pim.txt`.
+    - BasePage thêm: `waitForUrlContains`, `waitForTextboxValueNotEmpty`, `waitForFormLoaderInvisible`, `getFieldErrorMessageByName`,
+      `getInfoToastMessage`, `selectItemInAutocompleteByLabel`, `isRecordsFoundTextDisplayed`, `getTableCellTextByColumnName`.
+    - Hooks: chụp ảnh `order = 2`, xóa nhân viên `@cleanupEmployee` `order = 1` (đăng xuất qua URL `/auth/logout`, đăng nhập Admin,
+      tìm theo Employee Id, không còn dòng thì bỏ qua), đóng browser `order = 0`. Xóa nhân viên thì user đăng nhập bị xóa theo.
+    - Đặc điểm site (đã thử bằng probe): toast Save hiện khi còn ở Add Employee, ~2,6 giây sau mới sang Personal Details;
+      ô ở Personal Details rỗng trước rồi mới có dữ liệu; `.oxd-form-loader` che form ~2 giây (click bị chặn);
+      tiêu đề cột bảng có chữ ẩn "AscendingDescending" nên dùng `starts-with`; xóa/nhập Employee Id có thể hiện toast lỗi "Invalid Parameter" (vô hại).
+    - `mvn clean test -Dcucumber.filter.tags="@PIM"` 8/8 pass (Chrome headless). Chưa chạy Firefox, Edge; chưa chạy cả suite Login + PIM cùng lúc.
+    - Lưu ý: `isRecordsFoundTextDisplayed` dùng shortWait (5 giây), site chậm có thể fail sai.
+- [ ] Bước 8 tiếp: Admin → Leave → My Info. Bước 9: theo skill.

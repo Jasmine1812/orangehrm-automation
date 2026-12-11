@@ -1,5 +1,6 @@
 package stepDefinitions;
 
+import commons.PageGenerator;
 import config.ConfigReader;
 import context.TestContext;
 import driver.DriverFactory;
@@ -8,10 +9,14 @@ import io.cucumber.java.After;
 import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
+import models.Employee;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
+import pageObjects.dashboard.DashboardPageObject;
+import pageObjects.login.LoginPageObject;
+import pageObjects.pim.EmployeeListPageObject;
 
 public class Hooks {
     // Logger của Hooks: ghi log bắt đầu/kết thúc từng scenario
@@ -31,8 +36,8 @@ public class Hooks {
         context.getDriver().get(ConfigReader.get("url"));
     }
 
-    // Với @After, order lớn chạy TRƯỚC: chụp ảnh (1) khi browser còn mở, rồi mới đóng (0)
-    @After(order = 1)
+    // Với @After, order lớn chạy TRƯỚC: chụp ảnh (2) khi browser còn mở, rồi mới đóng (0)
+    @After(order = 2)
     public void takeScreenshotIfFailed(Scenario scenario) {
         // Driver null khi @Before lỗi lúc mở browser: không có gì để chụp
         if (!scenario.isFailed() || context.getDriver() == null) {
@@ -47,6 +52,38 @@ public class Hooks {
         } catch (Exception e) {
             // Browser đã crash thì không chụp được; ghi log, không che mất lỗi gốc của test
             log.warn("Không chụp được ảnh: {}", e.getMessage());
+        }
+    }
+
+    // Chỉ chạy cho scenario có tag @cleanupEmployee
+    @After(value = "@cleanupEmployee", order = 1)
+    public void deleteEmployee() {
+        // Scenario fail trước khi sinh dữ liệu thì không có gì để xóa
+        if (!context.getScenarioContext().contains("employee")) {
+            return;
+        }
+        String employeeId = context.getScenarioContext().get("employee", Employee.class).employeeId();
+        try {
+            LoginPageObject loginPage = PageGenerator.getPage(LoginPageObject.class, context.getDriver());
+            // Test có thể dừng khi đang đăng nhập user khác (PIM_03): đăng xuất rồi đăng nhập lại bằng Admin
+            loginPage.openPageUrl(ConfigReader.get("url") + "/web/index.php/auth/logout");
+            DashboardPageObject dashboardPage = loginPage.loginToSystem(
+                    ConfigReader.get("admin.username"), ConfigReader.get("admin.password"));
+            EmployeeListPageObject employeeListPage = dashboardPage.openSidebarMenu("PIM", EmployeeListPageObject.class);
+            employeeListPage.searchEmployeeById(employeeId);
+            // PIM_08 đã xóa trong test, PIM_04 không lưu được: không còn gì để xóa
+            if (!employeeListPage.isEmployeeRowDisplayed(employeeId)) {
+                log.info("Không còn nhân viên {}, bỏ qua bước xóa", employeeId);
+                return;
+            }
+            employeeListPage.clickToDeleteIconByEmployeeId(employeeId);
+            employeeListPage.clickToYesDeleteButton();
+            // Chờ toast để chắc server đã xóa xong rồi mới đóng trình duyệt
+            employeeListPage.getSuccessToastMessage();
+            log.info("Đã xóa nhân viên {}", employeeId);
+            // Xóa lỗi thì chỉ ghi log, không che kết quả thật của test
+        } catch (Exception e) {
+            log.warn("Không xóa được nhân viên {}: {}", employeeId, e.getMessage());
         }
     }
 

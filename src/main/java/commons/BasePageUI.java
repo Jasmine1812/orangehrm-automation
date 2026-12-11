@@ -35,6 +35,23 @@ public final class BasePageUI {
     // Nội dung toast thành công, ví dụ "Successfully Saved"
     public static final String SUCCESS_TOAST_MESSAGE = "css=.oxd-toast--success .oxd-text--toast-message";
 
+    // Nội dung toast thông tin (xanh dương), ví dụ "No Records Found"
+    public static final String INFO_TOAST_MESSAGE = "css=.oxd-toast--info .oxd-text--toast-message";
+    // Lớp phủ loading che form khi đang tải; còn nó thì bấm nút trong form sẽ bị chặn
+    public static final String FORM_LOADER = "css=.oxd-form-loader";
+    // Lỗi dưới ô không có label, theo name của ô (First Name, Last Name ở Add Employee)
+    public static final String FIELD_ERROR_BY_NAME = "xpath=//input[@name='%s']/ancestor::div[contains(@class,'oxd-input-group')]/span";
+    // Gợi ý của ô autocomplete (Employee Name); dùng nháy kép vì tên người có thể có dấu ' (O'Connor)
+    public static final String AUTOCOMPLETE_OPTION_BY_TEXT = "xpath=//div[@role='listbox']//div[@role='option']//span[normalize-space()=\"%s\"]";
+
+    // ===== Bảng =====
+    // Nhãn kết quả trên bảng; %s là text, ví dụ "(1) Record Found", "No Records Found"
+    public static final String RECORDS_FOUND_TEXT = "xpath=//div[contains(@class,'orangehrm-horizontal-padding')]//span[normalize-space()='%s']";
+    // Các cột đứng trước cột cần tìm; tiêu đề có chữ ẩn "AscendingDescending" nên dùng starts-with
+    public static final String TABLE_HEADER_PRECEDING_BY_NAME = "xpath=//div[@role='columnheader'][starts-with(normalize-space(),'%s')]/preceding-sibling::div";
+    // Ô trong bảng; %s thứ nhất là số dòng, %s thứ hai là số cột (đếm từ 1)
+    public static final String TABLE_CELL_BY_ROW_AND_COLUMN = "xpath=(//div[@class='oxd-table-card'])[%s]//div[@role='cell'][%s]";
+
     // ===== Menu user (góc phải trên) =====
     // Icon mũi tên cạnh tên user ở góc phải trên; bấm vào thì mở menu user
     public static final String USER_DROPDOWN = "xpath=//div[@class='oxd-topbar-header']//i[contains(@class,'oxd-userdropdown-icon')]";

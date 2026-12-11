@@ -30,4 +30,9 @@ public class ScenarioContext {
     public SoftAssert getSoftAssert() {
         return softAssert;
     }
+
+    // Kiểm tra đã lưu key chưa; hook dọn dữ liệu dùng để biết có gì cần xóa không
+    public boolean contains(String key) {
+        return data.containsKey(key);
+    }
 }

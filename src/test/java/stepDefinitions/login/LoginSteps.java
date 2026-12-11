@@ -81,4 +81,5 @@ public class LoginSteps {
     public void theUserOpensThePageWithoutLoggingIn(String path) {
         loginPage.openPageUrl(ConfigReader.get("url") + path);
     }
+
 }

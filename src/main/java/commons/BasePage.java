@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -392,5 +393,62 @@ public abstract class BasePage {
         clickToElement(BasePageUI.USER_DROPDOWN);
         clickToElement(BasePageUI.USER_DROPDOWN_LINK_BY_TEXT, "Logout");
         return PageGenerator.getPage(pageClass, driver);
+    }
+
+    // Chờ URL chứa một đoạn, ví dụ "/pim/viewPersonalDetails"
+    protected void waitForUrlContains(String urlPart) {
+        longWait.until(ExpectedConditions.urlContains(urlPart));
+    }
+
+    // Chờ ô nhập có giá trị; dùng cho ô được trang tự điền sau khi tải dữ liệu
+    protected void waitForTextboxValueNotEmpty(String locator, String... params) {
+        By by = getByLocator(locator, params);
+        longWait.until(webDriver -> {
+            // Tìm lại element mỗi lần kiểm tra vì trang có thể vẽ lại ô nhập
+            try {
+                return !webDriver.findElement(by).getDomProperty("value").isEmpty();
+                // Ô đang được vẽ lại: coi như chưa đạt, lần sau kiểm tiếp
+            } catch (StaleElementReferenceException e) {
+                return false;
+            }
+        });
+    }
+
+    // Chờ lớp phủ loading trên form biến mất; gọi trước khi bấm nút trong form
+    protected void waitForFormLoaderInvisible() {
+        waitForListElementInvisible(BasePageUI.FORM_LOADER);
+    }
+
+    // Lỗi dưới ô theo name, dùng cho ô không có label
+    protected String getFieldErrorMessageByName(String name) {
+        return getElementText(BasePageUI.FIELD_ERROR_BY_NAME, name);
+    }
+
+    // Lấy nội dung toast thông tin, ví dụ "No Records Found"
+    public String getInfoToastMessage() {
+        return getElementText(BasePageUI.INFO_TOAST_MESSAGE);
+    }
+
+    // ===== Component: autocomplete =====
+
+    // Gõ vào ô theo label rồi bấm gợi ý đúng text, ví dụ ("Employee Name", "John Smith")
+    public void selectItemInAutocompleteByLabel(String label, String item) {
+        sendKeyToElement(BasePageUI.TEXTBOX_BY_LABEL, item, label);
+        // Gợi ý hiện sau "Searching...", clickToElement đã chờ gợi ý bấm được
+        clickToElement(BasePageUI.AUTOCOMPLETE_OPTION_BY_TEXT, item);
+    }
+
+    // ===== Component: bảng =====
+
+    // Chờ nhãn kết quả đúng text; text khác (hoặc bảng chưa tải xong) thì trả false
+    public boolean isRecordsFoundTextDisplayed(String text) {
+        return isElementDisplayed(BasePageUI.RECORDS_FOUND_TEXT, text);
+    }
+
+    // Lấy text một ô theo tên cột, ví dụ ("Last Name", "1"); gọi sau khi bảng đã tải xong
+    public String getTableCellTextByColumnName(String columnName, String rowIndex) {
+        // Số cột đứng trước + 1 = vị trí cột (XPath đếm từ 1)
+        int columnIndex = getListElementSize(BasePageUI.TABLE_HEADER_PRECEDING_BY_NAME, columnName) + 1;
+        return getElementText(BasePageUI.TABLE_CELL_BY_ROW_AND_COLUMN, rowIndex, String.valueOf(columnIndex));
     }
 }

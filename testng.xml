@@ -7,4 +7,9 @@
             <class name="runners.LoginRunner"/>
         </classes>
     </test>
+    <test name="PIM">
+        <classes>
+            <class name="runners.PimRunner"/>
+        </classes>
+    </test>
 </suite>
