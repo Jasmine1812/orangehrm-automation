@@ -33,6 +33,11 @@ public final class DataFakerHelper {
         return "user" + getTimeSuffix();
     }
 
+    // Ghi chú cho đơn nghỉ phép, chỉ cần có nội dung
+    public static String getLeaveComment() {
+        return faker.lorem().sentence(4);
+    }
+
     private static String getTimeSuffix() {
         return String.valueOf(System.currentTimeMillis() % 100_000_000L);
     }
