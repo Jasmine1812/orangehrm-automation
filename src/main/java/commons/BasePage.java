@@ -91,7 +91,12 @@ public abstract class BasePage {
 
     // Chờ click được rồi mới click
     protected void clickToElement(String locator, String... params) {
-        waitForElementClickable(locator, params).click();
+        try {
+            waitForElementClickable(locator, params).click();
+            // Bảng/danh sách vẽ lại đúng lúc giữa tìm và click (sau khi Search): tìm lại và click thêm một lần
+        } catch (StaleElementReferenceException e) {
+            waitForElementClickable(locator, params).click();
+        }
     }
 
     // value đứng trước params vì varargs phải là tham số cuối cùng
@@ -324,6 +329,20 @@ public abstract class BasePage {
         return PageGenerator.getPage(pageClass, driver);
     }
 
+    // Mở link con của tab cha trên topbar: openTopbarSubMenu("Entitlements", "Add Entitlements", AddEntitlementPageObject.class)
+    public <T extends BasePage> T openTopbarSubMenu(String parentMenuName, String subMenuName, Class<T> pageClass) {
+        clickToElement(BasePageUI.TOPBAR_PARENT_MENU_BY_NAME, parentMenuName);
+        // Link con cũng là thẻ a trong thanh topbar nên dùng lại locator của tab thường
+        clickAndWaitForPageLoad(BasePageUI.TOPBAR_MENU_BY_NAME, subMenuName);
+        return PageGenerator.getPage(pageClass, driver);
+    }
+
+    // Mở tab trong trang chi tiết nhân viên: openEmployeeTab("Contact Details", ContactDetailsPageObject.class)
+    public <T extends BasePage> T openEmployeeTab(String tabName, Class<T> pageClass) {
+        clickAndWaitForPageLoad(BasePageUI.EMPLOYEE_TAB_BY_NAME, tabName);
+        return PageGenerator.getPage(pageClass, driver);
+    }
+
     // Mở tab trên topbar của module: openTopbarMenu("Add Employee", AddEmployeePageObject.class)
     public <T extends BasePage> T openTopbarMenu(String menuName, Class<T> pageClass) {
         clickAndWaitForPageLoad(BasePageUI.TOPBAR_MENU_BY_NAME, menuName);
@@ -389,6 +408,23 @@ public abstract class BasePage {
         return getElementText(BasePageUI.FIELD_ERROR_BY_LABEL, label);
     }
 
+    // Chờ lỗi dưới ô đổi thành đúng text; dùng cho lỗi do server kiểm tra (Username "Already exists"),
+    // vì lúc đang gõ ô có thể hiện lỗi khác trước. Hết SHORT_TIMEOUT mà chưa đúng thì trả false
+    public boolean isFieldErrorMessageDisplayedByLabel(String label, String message) {
+        return isElementTextDisplayed(BasePageUI.FIELD_ERROR_BY_LABEL, message, label);
+    }
+
+    // Chờ element có đúng text; dùng cho text được site cập nhật sau (lỗi từ server, số dư phép).
+    // Hết SHORT_TIMEOUT mà text chưa đúng thì trả false
+    protected boolean isElementTextDisplayed(String locator, String expectedText, String... params) {
+        try {
+            shortWait.until(ExpectedConditions.textToBe(getByLocator(locator, params), expectedText));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     public <T extends BasePage> T logoutToSystem(Class<T> pageClass) {
         clickToElement(BasePageUI.USER_DROPDOWN);
         clickToElement(BasePageUI.USER_DROPDOWN_LINK_BY_TEXT, "Logout");
@@ -447,8 +483,26 @@ public abstract class BasePage {
 
     // Lấy text một ô theo tên cột, ví dụ ("Last Name", "1"); gọi sau khi bảng đã tải xong
     public String getTableCellTextByColumnName(String columnName, String rowIndex) {
+        // Bảng vừa mở có thể vẽ dòng rỗng trước khi có dữ liệu: chờ nhãn kết quả hiện ra
+        waitForElementVisible(BasePageUI.ANY_RECORDS_FOUND_TEXT);
         // Số cột đứng trước + 1 = vị trí cột (XPath đếm từ 1)
         int columnIndex = getListElementSize(BasePageUI.TABLE_HEADER_PRECEDING_BY_NAME, columnName) + 1;
         return getElementText(BasePageUI.TABLE_CELL_BY_ROW_AND_COLUMN, rowIndex, String.valueOf(columnIndex));
+    }
+
+    // ===== Component: textarea =====
+
+    // Nhập vào ô nhiều dòng theo label, ví dụ ("Comments", "Family trip")
+    public void inputToTextareaByLabel(String label, String value) {
+        sendKeyToElement(BasePageUI.TEXTAREA_BY_LABEL, value, label);
+    }
+
+    // ===== Menu: kiểm tra quyền =====
+
+    // true khi menu bên trái không có mục này (user ESS không thấy Admin, PIM)
+    public boolean isSidebarMenuUndisplayed(String menuName) {
+        // Chờ menu vẽ xong (mục Dashboard ai cũng có) rồi mới kiểm, tránh trả true khi menu chưa tải
+        waitForElementVisible(BasePageUI.SIDEBAR_MENU_BY_NAME, "Dashboard");
+        return isElementUndisplayed(BasePageUI.SIDEBAR_MENU_BY_NAME, menuName);
     }
 }

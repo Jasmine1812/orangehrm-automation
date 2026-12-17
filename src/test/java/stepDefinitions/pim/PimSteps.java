@@ -56,7 +56,7 @@ public class PimSteps {
     @When("The user adds a new employee with login details, password {string} and confirm password {string}")
     public void theUserAddsANewEmployeeWithLoginDetails(String password, String confirmPassword) {
         inputNewEmployeeInformation();
-        SystemUser systemUser = new SystemUser(DataFakerHelper.getUsername(), password);
+        SystemUser systemUser = new SystemUser(DataFakerHelper.getUsername(), password, "ESS", "Enabled");
         // Lưu để bước đăng nhập bằng tài khoản mới lấy ra dùng
         context.getScenarioContext().set("systemUser", systemUser);
         addEmployeePage.clickToCreateLoginDetailsSwitch();
@@ -65,6 +65,14 @@ public class PimSteps {
         addEmployeePage.inputToPasswordTextbox(password);
         addEmployeePage.inputToConfirmPasswordTextbox(confirmPassword);
         personalDetailsPage = addEmployeePage.clickToSaveButton();
+    }
+
+    // Tiền điều kiện của Admin, Leave, My Info: nhân viên có tài khoản ESS để đăng nhập
+    @Given("A new employee with a login account has been added with password {string}")
+    public void aNewEmployeeWithALoginAccountHasBeenAdded(String password) {
+        theUserIsOnTheAddEmployeePage();
+        theUserAddsANewEmployeeWithLoginDetails(password, password);
+        personalDetailsPage.waitForPersonalDetailsLoaded();
     }
 
     @When("The user logs in with the new employee account")
@@ -119,15 +127,7 @@ public class PimSteps {
     // ===== Kiểm tra =====
 
     // Hàm lấy toast ở BasePage nên page nào gọi cũng được; personalDetailsPage luôn có trong các TC dùng bước này
-    @Then("The success message should be {string}")
-    public void theSuccessMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(personalDetailsPage.getSuccessToastMessage(), expectedMessage, "[PIM] - success message");
-    }
 
-    @Then("The info message should be {string}")
-    public void theInfoMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(employeeListPage.getInfoToastMessage(), expectedMessage, "[PIM] - info message");
-    }
 
     @Then("The Personal Details page should show the new employee information")
     public void thePersonalDetailsPageShouldShowTheNewEmployeeInformation() {
@@ -151,11 +151,6 @@ public class PimSteps {
     @Then("The confirm password error message should be {string}")
     public void theConfirmPasswordErrorMessageShouldBe(String expectedMessage) {
         Assert.assertEquals(addEmployeePage.getConfirmPasswordErrorMessage(), expectedMessage, "[PIM] - confirm password error");
-    }
-
-    @Then("The search result should be {string}")
-    public void theSearchResultShouldBe(String expectedText) {
-        Assert.assertTrue(employeeListPage.isRecordsFoundTextDisplayed(expectedText), "[PIM] - search result: " + expectedText);
     }
 
     @Then("The employee list should show the employee information")

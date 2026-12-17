@@ -14,6 +14,11 @@ public final class BasePageUI {
     public static final String SIDEBAR_MENU_BY_NAME = "xpath=//ul[@class='oxd-main-menu']//span[text()='%s']";
     // Tab trên thanh topbar của từng module; %s là tên tab: Add Employee, Employee List
     public static final String TOPBAR_MENU_BY_NAME = "xpath=//nav[@aria-label='Topbar Menu']//a[normalize-space()='%s']";
+    // Tab cha có menu con (Entitlements ở Leave); bấm vào thì mở danh sách link con
+    public static final String TOPBAR_PARENT_MENU_BY_NAME = "xpath=//nav[@aria-label='Topbar Menu']//span[normalize-space()='%s']";
+
+    // Tab trong trang chi tiết nhân viên (My Info, PIM); %s là tên tab: Personal Details, Contact Details
+    public static final String EMPLOYEE_TAB_BY_NAME = "xpath=//a[contains(@class,'orangehrm-tabs-item') and normalize-space()='%s']";
 
     // ===== Component theo label =====
     // Ô nhập (cả ô ngày) nằm cùng nhóm với label
@@ -26,6 +31,8 @@ public final class BasePageUI {
     public static final String DROPDOWN_ITEM = "css=div[role='listbox'] div[role='option']";
     // Input radio nằm trong label; input bị ẩn nên phải click bằng JS
     public static final String RADIO_BY_LABEL = "xpath=//label[normalize-space()='%s']/input";
+    // Ô nhập nhiều dòng nằm cùng nhóm với label (Comments ở Leave, Comment ở Attachments)
+    public static final String TEXTAREA_BY_LABEL = "xpath=//label[text()='%s']/parent::div/following-sibling::div//textarea";
     // Thông báo lỗi dưới ô (ví dụ "Required")
     public static final String FIELD_ERROR_BY_LABEL = "xpath=//label[text()='%s']/ancestor::div[contains(@class,'oxd-input-group')]/span";
 
@@ -47,6 +54,8 @@ public final class BasePageUI {
     // ===== Bảng =====
     // Nhãn kết quả trên bảng; %s là text, ví dụ "(1) Record Found", "No Records Found"
     public static final String RECORDS_FOUND_TEXT = "xpath=//div[contains(@class,'orangehrm-horizontal-padding')]//span[normalize-space()='%s']";
+    // Nhãn kết quả bất kỳ ("(1) Record Found", "No Records Found"); chỉ hiện khi bảng đã tải xong dữ liệu
+    public static final String ANY_RECORDS_FOUND_TEXT = "xpath=//span[contains(@class,'oxd-text--span')][contains(normalize-space(),'Found')]";
     // Các cột đứng trước cột cần tìm; tiêu đề có chữ ẩn "AscendingDescending" nên dùng starts-with
     public static final String TABLE_HEADER_PRECEDING_BY_NAME = "xpath=//div[@role='columnheader'][starts-with(normalize-space(),'%s')]/preceding-sibling::div";
     // Ô trong bảng; %s thứ nhất là số dòng, %s thứ hai là số cột (đếm từ 1)
