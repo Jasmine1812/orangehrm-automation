@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 10/12/2026)
+## Tiến độ (cập nhật 17/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -75,7 +75,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - `mvn clean test` 6/6 pass (Chrome headless). Chưa chạy Firefox, Edge.
     - Bảng tính: cột Trạng thái Login_01 đến Login_05 đã đổi sang Pass (theo lần chạy Chrome headless).
     - Còn lệch với bảng tính: Login_02 trong code có thêm dòng sai username (bảng tính chỉ có sai mật khẩu).
-- [x] Bước 8 - PIM_01 đến PIM_08 theo bảng tính (10/12/2026). Chưa commit.
+- [x] Bước 8 - PIM_01 đến PIM_08 theo bảng tính (10/12/2026). Đã commit (30f5b78).
     - Mới: `models/Employee` (record, `withLastName`, `fullName`), `models/SystemUser`, `utilities/DataFakerHelper`
       (họ + 4 chữ số để không trùng tên; Employee Id "E" + 8 số theo thời gian; username "user" + 8 số).
     - PIM: `AddEmployeePageObject`, `PersonalDetailsPageObject`, `EmployeeListPageObject` + `AddEmployeePageUI`, `EmployeeListPageUI`;
@@ -89,4 +89,22 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       tiêu đề cột bảng có chữ ẩn "AscendingDescending" nên dùng `starts-with`; xóa/nhập Employee Id có thể hiện toast lỗi "Invalid Parameter" (vô hại).
     - `mvn clean test -Dcucumber.filter.tags="@PIM"` 8/8 pass (Chrome headless). Chưa chạy Firefox, Edge; chưa chạy cả suite Login + PIM cùng lúc.
     - Lưu ý: `isRecordsFoundTextDisplayed` dùng shortWait (5 giây), site chậm có thể fail sai.
-- [ ] Bước 8 tiếp: Admin → Leave → My Info. Bước 9: theo skill.
+    - Bảng tính: cột Trạng thái PIM_01 đến PIM_08 đã đổi sang Pass (15/12/2026, theo lần chạy Chrome headless 10/12).
+- [x] Bước 8 - Admin_01 đến MyInfo_04 theo bảng tính (17/12/2026). Người dùng yêu cầu Claude viết code luôn. Đã commit, đã push.
+    - `mvn clean test -Dheadless=true` 31/31 pass (Login 6, PIM 8, Admin 6, Leave 7, My Info 4; Chrome headless, ~13 phút).
+      Chưa chạy Firefox, Edge.
+    - Dùng chung: `stepDefinitions/commons/CommonSteps` (success/info toast, search result, lỗi nhiều ô theo label, menu không hiển thị);
+      PimSteps thêm "A new employee with a login account has been added with password".
+    - BasePage thêm: `clickToElement` thử lại 1 lần khi stale, `isElementTextDisplayed` + `isFieldErrorMessageDisplayedByLabel`
+      (chờ đúng text: lỗi từ server, số dư phép), `inputToTextareaByLabel`, `isSidebarMenuUndisplayed`, `openTopbarSubMenu`,
+      `openEmployeeTab`; `getTableCellTextByColumnName` chờ nhãn "...Found" trước khi đọc.
+    - Admin: `SystemUsersPageObject`, `AddUserPageObject`, `EditUserPageObject`, `SystemUsersPageUI`; `SystemUser` thêm userRole, status.
+    - Leave: 6 page object + 3 PageUI; `utilities/DateHelper` (ngày làm việc kế tiếp, định dạng `date.format=yyyy-dd-MM` trong config,
+      chữ Leave Period theo năm); `models/LeaveRequest`; Leave_06/07 nhân viên tự nộp đơn rồi Admin đăng nhập lại để duyệt.
+    - My Info: `MyInfoPersonalDetailsPageObject`, `MyInfoContactDetailsPageObject`, `utilities/JsonHelper`, `models/PersonalDetails`,
+      `testData/myInfo.json`, `uploadFiles/sample.pdf`. MyInfo_02, 03 dùng Admin (không lưu gì); 01, 04 dùng user ESS do test tạo.
+    - Lệch bảng tính: MyInfo_01 bỏ Date of Birth (ô bị khóa với user ESS). Leave_01 cột Days hiện "10" (không phải "10.00").
+    - Đặc điểm site: định dạng ngày yyyy-dd-mm; tên không có tên đệm hiển thị 2 dấu cách ("First  Last") nên locator theo tên dùng normalize-space;
+      lỗi "Already exists" của Username và số dư phép cập nhật sau vài giây; Leave List lọc trạng thái bằng chip (mặc định Pending Approval).
+    - Rủi ro: `DateHelper.getNextWorkingDay` chỉ bỏ thứ 7, chủ nhật, chưa bỏ ngày lễ của site (25, 26, 28/12): chạy sát ngày lễ Leave_02/04/06/07 có thể fail.
+- [ ] Bước 9: chuyển verify sang giai đoạn 2, bật chạy song song khi cần (theo skill).

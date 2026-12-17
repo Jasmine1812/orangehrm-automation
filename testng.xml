@@ -12,4 +12,19 @@
             <class name="runners.PimRunner"/>
         </classes>
     </test>
+    <test name="Admin">
+        <classes>
+            <class name="runners.AdminRunner"/>
+        </classes>
+    </test>
+    <test name="Leave">
+        <classes>
+            <class name="runners.LeaveRunner"/>
+        </classes>
+    </test>
+    <test name="MyInfo">
+        <classes>
+            <class name="runners.MyInfoRunner"/>
+        </classes>
+    </test>
 </suite>

@@ -5,7 +5,8 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
         // Dấu @ = đọc danh sách scenario fail (dạng file.feature:dòng) do plugin rerun ghi ra
-        features = {"@target/rerun/login.txt", "@target/rerun/pim.txt"},
+        features = {"@target/rerun/login.txt", "@target/rerun/pim.txt", "@target/rerun/admin.txt",
+                "@target/rerun/leave.txt", "@target/rerun/myInfo.txt"},
         glue = "stepDefinitions",
         // Không khai báo tags: file rerun đã chỉ đúng từng scenario cần chạy
         plugin = {
