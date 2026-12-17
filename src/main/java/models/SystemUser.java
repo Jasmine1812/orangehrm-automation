@@ -1,5 +1,5 @@
 package models;
 
-// Tài khoản đăng nhập; Admin_01 sẽ thêm User Role và Status
-public record SystemUser(String username, String password) {
+// Tài khoản đăng nhập; userRole: Admin hoặc ESS, status: Enabled hoặc Disabled
+public record SystemUser(String username, String password, String userRole, String status) {
 }
