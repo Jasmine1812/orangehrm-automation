@@ -137,5 +137,8 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       không import thừa, không hằng PageUI thừa, dependency trong pom đều dùng.
     - Người dùng quyết định giữ nguyên: 6 hàm BasePage chưa gọi (`getAllItemsInCustomDropdown`, `getElementAttributeValue`,
       `getPageTitle`, `scrollToElement`, `uncheckToCheckbox`, `waitForElementInvisible`); `.idea/` vẫn được git theo dõi.
-- [ ] Bước 12: README.md (công nghệ, cấu trúc, cách chạy, tag, đổi browser, rerun, Allure).
-- [ ] Bước 13: GitHub Actions (Chrome headless, lưu Allure report làm artifact).
+- [x] Bước 12: README.md (18/12/2026, người dùng yêu cầu Claude viết, chưa commit): giới thiệu, công nghệ, cấu trúc thư mục,
+      kiến trúc tầng + thứ tự hook, cấu hình, cách chạy (theo tag, đổi browser, rerun), Allure/log, dữ liệu test, giới hạn đã biết.
+      Đã thử lệnh `-Dcucumber.filter.tags="@smoke"`: chạy đúng 15 test (Chrome headless), 14/15 pass. Leave_06 fail vì site demo
+      đang reset ("No leave types defined", hook dọn không đăng nhập Admin được); `RerunFailedRunner` chạy lại pass.
+- Bước 13 GitHub Actions: người dùng quyết định không làm (18/12/2026).
