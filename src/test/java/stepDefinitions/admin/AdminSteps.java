@@ -7,7 +7,6 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import models.Employee;
 import models.SystemUser;
-import org.testng.Assert;
 import org.testng.asserts.SoftAssert;
 import pageObjects.admin.AddUserPageObject;
 import pageObjects.admin.EditUserPageObject;
@@ -22,6 +21,11 @@ public class AdminSteps {
 
     public AdminSteps(TestContext context) {
         this.context = context;
+    }
+
+    // Giai đoạn 2: mọi bước Then ghi lỗi vào SoftAssert của scenario; Hooks gọi assertAll() một lần ở @After
+    private SoftAssert verify() {
+        return context.getScenarioContext().getSoftAssert();
     }
 
     // ===== Thêm user =====
@@ -95,17 +99,15 @@ public class AdminSteps {
     public void theUserListShouldShowTheUserInformation() {
         SystemUser systemUser = context.getScenarioContext().get("systemUser", SystemUser.class);
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(systemUsersPage.getTableCellTextByColumnName("Username", "1"), systemUser.username(), "[Admin] - list username");
-        softAssert.assertEquals(systemUsersPage.getTableCellTextByColumnName("User Role", "1"), systemUser.userRole(), "[Admin] - list user role");
-        softAssert.assertEquals(systemUsersPage.getTableCellTextByColumnName("Employee Name", "1"), employee.fullName(), "[Admin] - list employee name");
-        softAssert.assertEquals(systemUsersPage.getTableCellTextByColumnName("Status", "1"), systemUser.status(), "[Admin] - list status");
-        softAssert.assertAll();
+        verify().assertEquals(systemUsersPage.getTableCellTextByColumnName("Username", "1"), systemUser.username(), "[Admin] - list username");
+        verify().assertEquals(systemUsersPage.getTableCellTextByColumnName("User Role", "1"), systemUser.userRole(), "[Admin] - list user role");
+        verify().assertEquals(systemUsersPage.getTableCellTextByColumnName("Employee Name", "1"), employee.fullName(), "[Admin] - list employee name");
+        verify().assertEquals(systemUsersPage.getTableCellTextByColumnName("Status", "1"), systemUser.status(), "[Admin] - list status");
     }
 
     @Then("The username error message should be {string}")
     public void theUsernameErrorMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(addUserPage.getUsernameErrorMessage(expectedMessage), expectedMessage, "[Admin] - username error");
+        verify().assertEquals(addUserPage.getUsernameErrorMessage(expectedMessage), expectedMessage, "[Admin] - username error");
     }
 
     // ===== Hàm phụ (private, không phải step) =====

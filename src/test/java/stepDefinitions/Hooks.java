@@ -36,6 +36,14 @@ public class Hooks {
         context.getDriver().get(ConfigReader.get("url"));
     }
 
+    // Giai đoạn 2: các bước Then chỉ ghi lỗi vào SoftAssert; báo tất cả lỗi verify một lần ở đây
+    // order = 3 chạy trước chụp ảnh (2): assertAll ném lỗi thì scenario thành failed nên vẫn có ảnh (ảnh màn hình cuối scenario)
+    // Các hook sau (dọn dữ liệu, đóng browser) vẫn chạy dù hook này ném lỗi
+    @After(order = 3)
+    public void verifyAllSoftAssertions() {
+        context.getScenarioContext().getSoftAssert().assertAll();
+    }
+
     // Với @After, order lớn chạy TRƯỚC: chụp ảnh (2) khi browser còn mở, rồi mới đóng (0)
     @After(order = 2)
     public void takeScreenshotIfFailed(Scenario scenario) {

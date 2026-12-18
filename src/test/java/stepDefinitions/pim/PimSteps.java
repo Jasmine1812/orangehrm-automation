@@ -7,7 +7,6 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import models.Employee;
 import models.SystemUser;
-import org.testng.Assert;
 import org.testng.asserts.SoftAssert;
 import pageObjects.dashboard.DashboardPageObject;
 import pageObjects.login.LoginPageObject;
@@ -24,6 +23,11 @@ public class PimSteps {
 
     public PimSteps(TestContext context) {
         this.context = context;
+    }
+
+    // Giai đoạn 2: mọi bước Then ghi lỗi vào SoftAssert của scenario; Hooks gọi assertAll() một lần ở @After
+    private SoftAssert verify() {
+        return context.getScenarioContext().getSoftAssert();
     }
 
     // ===== Thêm nhân viên =====
@@ -129,35 +133,28 @@ public class PimSteps {
     @Then("The Personal Details page should show the new employee information")
     public void thePersonalDetailsPageShouldShowTheNewEmployeeInformation() {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        // Kiểm nhiều field nên dùng SoftAssert
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(personalDetailsPage.getFirstNameTextboxValue(), employee.firstName(), "[PIM] - first name");
-        softAssert.assertEquals(personalDetailsPage.getLastNameTextboxValue(), employee.lastName(), "[PIM] - last name");
-        softAssert.assertEquals(personalDetailsPage.getEmployeeIdTextboxValue(), employee.employeeId(), "[PIM] - employee id");
-        softAssert.assertAll();
+        verify().assertEquals(personalDetailsPage.getFirstNameTextboxValue(), employee.firstName(), "[PIM] - first name");
+        verify().assertEquals(personalDetailsPage.getLastNameTextboxValue(), employee.lastName(), "[PIM] - last name");
+        verify().assertEquals(personalDetailsPage.getEmployeeIdTextboxValue(), employee.employeeId(), "[PIM] - employee id");
     }
 
     @Then("The first name and last name error messages should be {string}")
     public void theFirstNameAndLastNameErrorMessagesShouldBe(String expectedMessage) {
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(addEmployeePage.getFirstNameErrorMessage(), expectedMessage, "[PIM] - first name error");
-        softAssert.assertEquals(addEmployeePage.getLastNameErrorMessage(), expectedMessage, "[PIM] - last name error");
-        softAssert.assertAll();
+        verify().assertEquals(addEmployeePage.getFirstNameErrorMessage(), expectedMessage, "[PIM] - first name error");
+        verify().assertEquals(addEmployeePage.getLastNameErrorMessage(), expectedMessage, "[PIM] - last name error");
     }
 
     @Then("The confirm password error message should be {string}")
     public void theConfirmPasswordErrorMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(addEmployeePage.getConfirmPasswordErrorMessage(), expectedMessage, "[PIM] - confirm password error");
+        verify().assertEquals(addEmployeePage.getConfirmPasswordErrorMessage(), expectedMessage, "[PIM] - confirm password error");
     }
 
     @Then("The employee list should show the employee information")
     public void theEmployeeListShouldShowTheEmployeeInformation() {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(employeeListPage.getTableCellTextByColumnName("Id", "1"), employee.employeeId(), "[PIM] - list id");
-        softAssert.assertEquals(employeeListPage.getTableCellTextByColumnName("First (& Middle) Name", "1"), employee.firstName(), "[PIM] - list first name");
-        softAssert.assertEquals(employeeListPage.getTableCellTextByColumnName("Last Name", "1"), employee.lastName(), "[PIM] - list last name");
-        softAssert.assertAll();
+        verify().assertEquals(employeeListPage.getTableCellTextByColumnName("Id", "1"), employee.employeeId(), "[PIM] - list id");
+        verify().assertEquals(employeeListPage.getTableCellTextByColumnName("First (& Middle) Name", "1"), employee.firstName(), "[PIM] - list first name");
+        verify().assertEquals(employeeListPage.getTableCellTextByColumnName("Last Name", "1"), employee.lastName(), "[PIM] - list last name");
     }
 
     // ===== Hàm phụ (private, không phải step) =====

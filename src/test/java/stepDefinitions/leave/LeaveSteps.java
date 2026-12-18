@@ -9,7 +9,6 @@ import io.cucumber.java.en.When;
 import models.Employee;
 import models.LeaveRequest;
 import models.SystemUser;
-import org.testng.Assert;
 import org.testng.asserts.SoftAssert;
 import pageObjects.dashboard.DashboardPageObject;
 import pageObjects.leave.AddEntitlementPageObject;
@@ -33,6 +32,11 @@ public class LeaveSteps {
 
     public LeaveSteps(TestContext context) {
         this.context = context;
+    }
+
+    // Giai đoạn 2: mọi bước Then ghi lỗi vào SoftAssert của scenario; Hooks gọi assertAll() một lần ở @After
+    private SoftAssert verify() {
+        return context.getScenarioContext().getSoftAssert();
     }
 
     // ===== Entitlement =====
@@ -150,37 +154,35 @@ public class LeaveSteps {
     @Then("The entitlement list should show {string} days of {string} leave")
     public void theEntitlementListShouldShowDaysOfLeave(String expectedDays, String expectedLeaveType) {
         entitlementsPage.waitForEntitlementsPageLoaded();
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(entitlementsPage.getLeaveTypeInFirstRow(), expectedLeaveType, "[Leave] - entitlement leave type");
-        softAssert.assertEquals(entitlementsPage.getDaysInFirstRow(), expectedDays, "[Leave] - entitlement days");
-        softAssert.assertAll();
+        verify().assertEquals(entitlementsPage.getLeaveTypeInFirstRow(), expectedLeaveType, "[Leave] - entitlement leave type");
+        verify().assertEquals(entitlementsPage.getDaysInFirstRow(), expectedDays, "[Leave] - entitlement days");
     }
 
     @Then("The leave balance should be {string}")
     public void theLeaveBalanceShouldBe(String expectedBalance) {
-        Assert.assertEquals(assignLeavePage.getLeaveBalanceText(expectedBalance), expectedBalance, "[Leave] - leave balance");
+        verify().assertEquals(assignLeavePage.getLeaveBalanceText(expectedBalance), expectedBalance, "[Leave] - leave balance");
     }
 
     @Then("The to date error message should be {string}")
     public void theToDateErrorMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(assignLeavePage.getToDateErrorMessage(), expectedMessage, "[Leave] - to date error");
+        verify().assertEquals(assignLeavePage.getToDateErrorMessage(), expectedMessage, "[Leave] - to date error");
     }
 
     @Then("The leave status should be {string}")
     public void theLeaveStatusShouldBe(String expectedStatus) {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        Assert.assertEquals(leaveListPage.getStatusByEmployeeName(employee.fullName()), expectedStatus, "[Leave] - leave list status");
+        verify().assertEquals(leaveListPage.getStatusByEmployeeName(employee.fullName()), expectedStatus, "[Leave] - leave list status");
     }
 
     @Then("My leave list should show the leave with status {string}")
     public void myLeaveListShouldShowTheLeaveWithStatus(String expectedStatus) {
         MyLeaveListPageObject myLeaveListPage = openLeaveModule().openTopbarMenu("My Leave", MyLeaveListPageObject.class);
-        Assert.assertEquals(myLeaveListPage.getStatusInFirstRow(), expectedStatus, "[Leave] - my leave status");
+        verify().assertEquals(myLeaveListPage.getStatusInFirstRow(), expectedStatus, "[Leave] - my leave status");
     }
 
     @Then("The apply leave message should be {string}")
     public void theApplyLeaveMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(applyLeavePage.getNoLeaveBalanceMessage(), expectedMessage, "[Leave] - apply leave message");
+        verify().assertEquals(applyLeavePage.getNoLeaveBalanceMessage(), expectedMessage, "[Leave] - apply leave message");
     }
 
     // ===== Hàm phụ (private, không phải step) =====

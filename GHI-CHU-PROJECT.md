@@ -116,3 +116,12 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Còn giới hạn: chạy ngày 31/12 thì ngày nghỉ sang năm sau, số dư ở Assign Leave tính theo kỳ hiện tại nên Leave_02/07 có thể fail.
       `removeAllStatusChips` dùng `getListElementSize` (không chờ): chip chưa vẽ thì còn chip Pending Approval, test vẫn đúng vì lọc theo tên + ngày.
 - [ ] Bước 9: chuyển verify sang giai đoạn 2, bật chạy song song khi cần (theo skill).
+    - Đã commit phần sửa sau review (e37f839, 18/12/2026).
+    - [x] 9A (18/12/2026, Claude sửa theo yêu cầu, chưa commit): `Hooks.verifyAllSoftAssertions` `@After(order = 3)` gọi `assertAll()`
+      một lần (chạy trước chụp ảnh 2, dọn dữ liệu 1, đóng browser 0); 6 class Steps có `private SoftAssert verify()`,
+      đổi hết `Assert.xxx` sang `verify().xxx`, bỏ `assertAll()` trong step, bỏ `import org.testng.Assert`.
+      Ép fail Login_03 (mong đợi "RequiredX"): báo cả 2 lỗi một lần, có ảnh, file rerun ghi đúng dòng, browser vẫn đóng.
+      Lỗi in 2 lần trong log (Cucumber + TestNG cùng báo). Ảnh là màn hình cuối scenario. Chưa ép fail scenario có `@cleanupEmployee`.
+      Cả suite: 30/31 pass, Leave_06 fail vì nhân viên vừa tạo bị người khác xóa trên site demo (ESS đăng nhập "Invalid credentials",
+      hook dọn báo không còn nhân viên); `RerunFailedRunner` chạy lại pass.
+    - [ ] 9B: chạy song song (chưa cần; site demo dùng chung, tối đa 2 luồng).

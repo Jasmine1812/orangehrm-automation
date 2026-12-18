@@ -6,7 +6,6 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import models.PersonalDetails;
-import org.testng.Assert;
 import org.testng.asserts.SoftAssert;
 import pageObjects.dashboard.DashboardPageObject;
 import pageObjects.myInfo.MyInfoContactDetailsPageObject;
@@ -21,6 +20,11 @@ public class MyInfoSteps {
 
     public MyInfoSteps(TestContext context) {
         this.context = context;
+    }
+
+    // Giai đoạn 2: mọi bước Then ghi lỗi vào SoftAssert của scenario; Hooks gọi assertAll() một lần ở @After
+    private SoftAssert verify() {
+        return context.getScenarioContext().getSoftAssert();
     }
 
     @Given("The user is on the My Info page")
@@ -80,30 +84,26 @@ public class MyInfoSteps {
     @Then("The personal details should keep the new values")
     public void thePersonalDetailsShouldKeepTheNewValues() {
         PersonalDetails personalDetails = context.getScenarioContext().get("personalDetails", PersonalDetails.class);
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(personalDetailsPage.getOtherIdTextboxValue(), personalDetails.otherId(), "[MyInfo] - other id");
-        softAssert.assertEquals(personalDetailsPage.getSelectedNationality(), personalDetails.nationality(), "[MyInfo] - nationality");
-        softAssert.assertEquals(personalDetailsPage.getSelectedMaritalStatus(), personalDetails.maritalStatus(), "[MyInfo] - marital status");
-        softAssert.assertTrue(personalDetailsPage.isGenderRadioSelected(personalDetails.gender()), "[MyInfo] - gender " + personalDetails.gender());
-        softAssert.assertAll();
+        verify().assertEquals(personalDetailsPage.getOtherIdTextboxValue(), personalDetails.otherId(), "[MyInfo] - other id");
+        verify().assertEquals(personalDetailsPage.getSelectedNationality(), personalDetails.nationality(), "[MyInfo] - nationality");
+        verify().assertEquals(personalDetailsPage.getSelectedMaritalStatus(), personalDetails.maritalStatus(), "[MyInfo] - marital status");
+        verify().assertTrue(personalDetailsPage.isGenderRadioSelected(personalDetails.gender()), "[MyInfo] - gender " + personalDetails.gender());
     }
 
     @Then("The first name error message should be {string}")
     public void theFirstNameErrorMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(personalDetailsPage.getFirstNameErrorMessage(), expectedMessage, "[MyInfo] - first name error");
+        verify().assertEquals(personalDetailsPage.getFirstNameErrorMessage(), expectedMessage, "[MyInfo] - first name error");
     }
 
     @Then("The work email error message should be {string}")
     public void theWorkEmailErrorMessageShouldBe(String expectedMessage) {
-        Assert.assertEquals(contactDetailsPage.getWorkEmailErrorMessage(), expectedMessage, "[MyInfo] - work email error");
+        verify().assertEquals(contactDetailsPage.getWorkEmailErrorMessage(), expectedMessage, "[MyInfo] - work email error");
     }
 
     @Then("The attachment list should show the file {string}")
     public void theAttachmentListShouldShowTheFile(String fileName) {
         String comment = context.getScenarioContext().get("attachmentComment", String.class);
-        SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
-        softAssert.assertEquals(personalDetailsPage.getAttachmentFileNameInFirstRow(), fileName, "[MyInfo] - attachment file name");
-        softAssert.assertEquals(personalDetailsPage.getAttachmentDescriptionInFirstRow(), comment, "[MyInfo] - attachment description");
-        softAssert.assertAll();
+        verify().assertEquals(personalDetailsPage.getAttachmentFileNameInFirstRow(), fileName, "[MyInfo] - attachment file name");
+        verify().assertEquals(personalDetailsPage.getAttachmentDescriptionInFirstRow(), comment, "[MyInfo] - attachment description");
     }
 }
