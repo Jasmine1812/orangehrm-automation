@@ -126,3 +126,16 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       hook dọn báo không còn nhân viên); `RerunFailedRunner` chạy lại pass.
     - 9B chạy song song: người dùng quyết định không làm (18/12/2026). Suite chạy tuần tự (~14 phút);
       `DriverFactory` đã dùng ThreadLocal nếu sau này cần bật.
+- [x] Bước 10: chạy cả suite trên Firefox (18/12/2026). Edge: máy chưa cài, chưa chạy.
+    - `mvn clean test -Dbrowser=firefox -Dheadless=true`: 30/31 (~17 phút), Admin_05 fail: click ô Status bị `.oxd-form-loader` che.
+      Nguyên nhân: trang danh sách cũng có ô lọc "Status"; sau khi bấm bút chì, `waitForFormLoaderInvisible` qua ngay vì loader chưa kịp hiện.
+    - Sửa (Claude sửa, chưa commit): `EditUserPageObject.selectItemInStatusDropdown` chờ URL `/admin/saveSystemUser/`, chờ ô Username
+      có giá trị, rồi mới chờ loader. Admin_05 Firefox 3/3 pass; `@Admin` Chrome 6/6 pass.
+    - Bài học: chờ loader "biến mất" không đủ nếu loader chưa kịp xuất hiện; chờ dấu hiệu dữ liệu đã tải (ô có giá trị).
+- [x] Bước 11: review cuối cả project theo checklist trong skill (18/12/2026). Không phải sửa gì.
+    - Đạt: không sleep/implicit wait, step không gọi Selenium, page object không assert/findElement, PageUI đúng chỗ,
+      không import thừa, không hằng PageUI thừa, dependency trong pom đều dùng.
+    - Người dùng quyết định giữ nguyên: 6 hàm BasePage chưa gọi (`getAllItemsInCustomDropdown`, `getElementAttributeValue`,
+      `getPageTitle`, `scrollToElement`, `uncheckToCheckbox`, `waitForElementInvisible`); `.idea/` vẫn được git theo dõi.
+- [ ] Bước 12: README.md (công nghệ, cấu trúc, cách chạy, tag, đổi browser, rerun, Allure).
+- [ ] Bước 13: GitHub Actions (Chrome headless, lưu Allure report làm artifact).
