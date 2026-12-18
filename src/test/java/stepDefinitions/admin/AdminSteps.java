@@ -105,9 +105,7 @@ public class AdminSteps {
 
     @Then("The username error message should be {string}")
     public void theUsernameErrorMessageShouldBe(String expectedMessage) {
-        // Kèm lỗi thực tế vào message để biết sai thế nào khi fail
-        Assert.assertTrue(addUserPage.isUsernameErrorMessageDisplayed(expectedMessage),
-                "[Admin] - username error, actual: " + addUserPage.getUsernameErrorMessage());
+        Assert.assertEquals(addUserPage.getUsernameErrorMessage(expectedMessage), expectedMessage, "[Admin] - username error");
     }
 
     // ===== Hàm phụ (private, không phải step) =====

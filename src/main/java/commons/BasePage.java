@@ -408,21 +408,24 @@ public abstract class BasePage {
         return getElementText(BasePageUI.FIELD_ERROR_BY_LABEL, label);
     }
 
-    // Chờ lỗi dưới ô đổi thành đúng text; dùng cho lỗi do server kiểm tra (Username "Already exists"),
-    // vì lúc đang gõ ô có thể hiện lỗi khác trước. Hết SHORT_TIMEOUT mà chưa đúng thì trả false
-    public boolean isFieldErrorMessageDisplayedByLabel(String label, String message) {
-        return isElementTextDisplayed(BasePageUI.FIELD_ERROR_BY_LABEL, message, label);
+    // Lỗi dưới ô do server kiểm tra (Username "Already exists"): lúc đang gõ ô có thể hiện lỗi khác trước,
+    // nên chờ đúng text rồi mới đọc
+    public String getFieldErrorMessageByLabelAfterWait(String label, String expectedMessage) {
+        return getElementTextAfterWait(BasePageUI.FIELD_ERROR_BY_LABEL, expectedMessage, label);
     }
 
-    // Chờ element có đúng text; dùng cho text được site cập nhật sau (lỗi từ server, số dư phép).
-    // Hết SHORT_TIMEOUT mà text chưa đúng thì trả false
-    protected boolean isElementTextDisplayed(String locator, String expectedText, String... params) {
+    // Dùng cho text được site cập nhật sau (lỗi từ server, số dư phép): chờ tối đa SHORT_TIMEOUT cho đúng text,
+    // rồi trả text đang hiện để step so sánh; không có element thì trả rỗng (không ném lỗi, step báo fail rõ ràng)
+    protected String getElementTextAfterWait(String locator, String expectedText, String... params) {
         try {
             shortWait.until(ExpectedConditions.textToBe(getByLocator(locator, params), expectedText));
-            return true;
+            // Hết giờ mà chưa đúng text: vẫn đọc text hiện tại để báo lỗi
         } catch (TimeoutException e) {
-            return false;
+            List<WebElement> elements = driver.findElements(getByLocator(locator, params));
+            return elements.isEmpty() ? "" : elements.get(0).getText();
         }
+        // Chờ thành công nghĩa là text đang hiện đúng bằng expectedText
+        return expectedText;
     }
 
     public <T extends BasePage> T logoutToSystem(Class<T> pageClass) {

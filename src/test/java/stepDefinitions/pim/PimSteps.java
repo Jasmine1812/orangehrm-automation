@@ -56,7 +56,7 @@ public class PimSteps {
     @When("The user adds a new employee with login details, password {string} and confirm password {string}")
     public void theUserAddsANewEmployeeWithLoginDetails(String password, String confirmPassword) {
         inputNewEmployeeInformation();
-        SystemUser systemUser = new SystemUser(DataFakerHelper.getUsername(), password, "ESS", "Enabled");
+        SystemUser systemUser = new SystemUser(DataFakerHelper.getUsername(), password, SystemUser.ROLE_ESS, SystemUser.STATUS_ENABLED);
         // Lưu để bước đăng nhập bằng tài khoản mới lấy ra dùng
         context.getScenarioContext().set("systemUser", systemUser);
         addEmployeePage.clickToCreateLoginDetailsSwitch();
@@ -125,9 +125,6 @@ public class PimSteps {
     }
 
     // ===== Kiểm tra =====
-
-    // Hàm lấy toast ở BasePage nên page nào gọi cũng được; personalDetailsPage luôn có trong các TC dùng bước này
-
 
     @Then("The Personal Details page should show the new employee information")
     public void thePersonalDetailsPageShouldShowTheNewEmployeeInformation() {

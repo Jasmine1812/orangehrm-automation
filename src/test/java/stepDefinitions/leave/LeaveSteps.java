@@ -40,7 +40,7 @@ public class LeaveSteps {
     @When("The user adds {string} days of {string} leave entitlement for the employee")
     public void theUserAddsLeaveEntitlementForTheEmployee(String entitlement, String leaveType) {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        AddEntitlementPageObject addEntitlementPage = openLeaveListPage()
+        AddEntitlementPageObject addEntitlementPage = openLeaveModule()
                 .openTopbarSubMenu("Entitlements", "Add Entitlements", AddEntitlementPageObject.class);
         addEntitlementPage.selectItemInEmployeeNameAutocomplete(employee.fullName());
         addEntitlementPage.selectItemInLeaveTypeDropdown(leaveType);
@@ -61,7 +61,7 @@ public class LeaveSteps {
 
     @Given("The user is on the Assign Leave page")
     public void theUserIsOnTheAssignLeavePage() {
-        assignLeavePage = openLeaveListPage().openTopbarMenu("Assign Leave", AssignLeavePageObject.class);
+        assignLeavePage = openLeaveModule().openTopbarMenu("Assign Leave", AssignLeavePageObject.class);
     }
 
     @When("The user selects the employee and the leave type {string}")
@@ -93,7 +93,7 @@ public class LeaveSteps {
 
     @When("The user opens the Apply Leave page")
     public void theUserOpensTheApplyLeavePage() {
-        applyLeavePage = openLeaveListPage().openTopbarMenu("Apply", ApplyLeavePageObject.class);
+        applyLeavePage = openLeaveModule().openTopbarMenu("Apply", ApplyLeavePageObject.class);
     }
 
     @When("The user applies for one working day of {string} leave")
@@ -127,20 +127,20 @@ public class LeaveSteps {
     public void theUserSearchesTheLeaveListForTheEmployeeWithStatus(String status) {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
         LeaveRequest leaveRequest = context.getScenarioContext().get("leaveRequest", LeaveRequest.class);
-        leaveListPage = openLeaveListPage();
+        leaveListPage = openLeaveModule();
         leaveListPage.searchLeave(status, leaveRequest.fromDate(), leaveRequest.toDate(), employee.fullName());
     }
 
     @When("The user approves the leave of the employee")
     public void theUserApprovesTheLeaveOfTheEmployee() {
-        theUserSearchesTheLeaveListForTheEmployeeWithStatus("Pending Approval");
+        theUserSearchesTheLeaveListForTheEmployeeWithStatus(LeaveRequest.STATUS_PENDING_APPROVAL);
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
         leaveListPage.clickToApproveButtonByEmployeeName(employee.fullName());
     }
 
     @When("The user rejects the leave of the employee")
     public void theUserRejectsTheLeaveOfTheEmployee() {
-        theUserSearchesTheLeaveListForTheEmployeeWithStatus("Pending Approval");
+        theUserSearchesTheLeaveListForTheEmployeeWithStatus(LeaveRequest.STATUS_PENDING_APPROVAL);
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
         leaveListPage.clickToRejectButtonByEmployeeName(employee.fullName());
     }
@@ -149,6 +149,7 @@ public class LeaveSteps {
 
     @Then("The entitlement list should show {string} days of {string} leave")
     public void theEntitlementListShouldShowDaysOfLeave(String expectedDays, String expectedLeaveType) {
+        entitlementsPage.waitForEntitlementsPageLoaded();
         SoftAssert softAssert = context.getScenarioContext().getSoftAssert();
         softAssert.assertEquals(entitlementsPage.getLeaveTypeInFirstRow(), expectedLeaveType, "[Leave] - entitlement leave type");
         softAssert.assertEquals(entitlementsPage.getDaysInFirstRow(), expectedDays, "[Leave] - entitlement days");
@@ -157,8 +158,7 @@ public class LeaveSteps {
 
     @Then("The leave balance should be {string}")
     public void theLeaveBalanceShouldBe(String expectedBalance) {
-        Assert.assertTrue(assignLeavePage.isLeaveBalanceTextDisplayed(expectedBalance),
-                "[Leave] - leave balance, actual: " + assignLeavePage.getLeaveBalanceText());
+        Assert.assertEquals(assignLeavePage.getLeaveBalanceText(expectedBalance), expectedBalance, "[Leave] - leave balance");
     }
 
     @Then("The to date error message should be {string}")
@@ -174,7 +174,7 @@ public class LeaveSteps {
 
     @Then("My leave list should show the leave with status {string}")
     public void myLeaveListShouldShowTheLeaveWithStatus(String expectedStatus) {
-        MyLeaveListPageObject myLeaveListPage = openLeaveListPage().openTopbarMenu("My Leave", MyLeaveListPageObject.class);
+        MyLeaveListPageObject myLeaveListPage = openLeaveModule().openTopbarMenu("My Leave", MyLeaveListPageObject.class);
         Assert.assertEquals(myLeaveListPage.getStatusInFirstRow(), expectedStatus, "[Leave] - my leave status");
     }
 
@@ -185,8 +185,9 @@ public class LeaveSteps {
 
     // ===== Hàm phụ (private, không phải step) =====
 
-    // Mở menu Leave từ trang hiện tại: Admin vào Leave List, ESS vào My Leave; thanh topbar có các tab cần dùng
-    private LeaveListPageObject openLeaveListPage() {
+    // Mở menu Leave từ trang hiện tại: Admin vào Leave List, ESS vào My Leave.
+    // Trả về LeaveListPageObject chỉ để bấm tab trên topbar (hàm ở BasePage), ESS không dùng hàm riêng của Leave List
+    private LeaveListPageObject openLeaveModule() {
         DashboardPageObject currentPage = PageGenerator.getPage(DashboardPageObject.class, context.getDriver());
         return currentPage.openSidebarMenu("Leave", LeaveListPageObject.class);
     }
@@ -194,7 +195,7 @@ public class LeaveSteps {
     // Đơn nghỉ một ngày làm việc kế tiếp; lưu vào ScenarioContext để bước tìm đơn dùng lại ngày
     private LeaveRequest createOneDayLeaveRequest(String leaveType) {
         String leaveDate = DateHelper.toSiteFormat(DateHelper.getNextWorkingDay());
-        LeaveRequest leaveRequest = new LeaveRequest(leaveType, leaveDate, leaveDate, DataFakerHelper.getLeaveComment());
+        LeaveRequest leaveRequest = new LeaveRequest(leaveType, leaveDate, leaveDate, DataFakerHelper.getShortComment());
         context.getScenarioContext().set("leaveRequest", leaveRequest);
         return leaveRequest;
     }

@@ -15,13 +15,12 @@ public class EntitlementsPageObject extends BasePage {
         waitForLoadingSpinnerInvisible();
     }
 
+    // Gọi sau waitForEntitlementsPageLoaded
     public String getLeaveTypeInFirstRow() {
-        waitForEntitlementsPageLoaded();
         return getTableCellTextByColumnName("Leave Type", "1");
     }
 
     public String getDaysInFirstRow() {
-        waitForEntitlementsPageLoaded();
         return getTableCellTextByColumnName("Days", "1");
     }
 }

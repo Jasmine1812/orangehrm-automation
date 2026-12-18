@@ -90,7 +90,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - `mvn clean test -Dcucumber.filter.tags="@PIM"` 8/8 pass (Chrome headless). Chưa chạy Firefox, Edge; chưa chạy cả suite Login + PIM cùng lúc.
     - Lưu ý: `isRecordsFoundTextDisplayed` dùng shortWait (5 giây), site chậm có thể fail sai.
     - Bảng tính: cột Trạng thái PIM_01 đến PIM_08 đã đổi sang Pass (15/12/2026, theo lần chạy Chrome headless 10/12).
-- [x] Bước 8 - Admin_01 đến MyInfo_04 theo bảng tính (17/12/2026). Người dùng yêu cầu Claude viết code luôn. Đã commit, đã push.
+- [x] Bước 8 - Admin_01 đến MyInfo_04 theo bảng tính (17/12/2026). Người dùng yêu cầu Claude viết code luôn. Đã commit, đã push (e58e690, 1b3ffff, 56c68e0, f41639e).
     - `mvn clean test -Dheadless=true` 31/31 pass (Login 6, PIM 8, Admin 6, Leave 7, My Info 4; Chrome headless, ~13 phút).
       Chưa chạy Firefox, Edge.
     - Dùng chung: `stepDefinitions/commons/CommonSteps` (success/info toast, search result, lỗi nhiều ô theo label, menu không hiển thị);
@@ -106,5 +106,13 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Lệch bảng tính: MyInfo_01 bỏ Date of Birth (ô bị khóa với user ESS). Leave_01 cột Days hiện "10" (không phải "10.00").
     - Đặc điểm site: định dạng ngày yyyy-dd-mm; tên không có tên đệm hiển thị 2 dấu cách ("First  Last") nên locator theo tên dùng normalize-space;
       lỗi "Already exists" của Username và số dư phép cập nhật sau vài giây; Leave List lọc trạng thái bằng chip (mặc định Pending Approval).
-    - Rủi ro: `DateHelper.getNextWorkingDay` chỉ bỏ thứ 7, chủ nhật, chưa bỏ ngày lễ của site (25, 26, 28/12): chạy sát ngày lễ Leave_02/04/06/07 có thể fail.
+    - Sửa sau review (17/12/2026, Claude sửa theo yêu cầu, chưa commit): `DateHelper` bỏ cả ngày lễ của site (`leave.holidays` trong config,
+      lấy từ API holidays của site, dạng MM-dd); hàm chờ text (`getElementTextAfterWait`, `getFieldErrorMessageByLabelAfterWait`)
+      trả text thực tế thay cho boolean, step dùng assertEquals; hằng `SystemUser.ROLE_ESS`, `STATUS_ENABLED`,
+      `LeaveRequest.STATUS_PENDING_APPROVAL` thay chữ viết cứng trong step; `getLeaveComment` đổi tên `getShortComment`;
+      `openLeaveListPage` (LeaveSteps) đổi tên `openLeaveModule`; Entitlements chờ trang một lần trong step; xóa comment thừa ở PimSteps.
+      Đã chạy lại 18/12/2026: `mvn clean test -Dheadless=true` 31/31 pass (Chrome headless, ~14 phút), file rerun rỗng.
+      Bảng tính: cột Trạng thái Admin_01 đến MyInfo_04 đã đổi sang Pass (18/12/2026).
+    - Còn giới hạn: chạy ngày 31/12 thì ngày nghỉ sang năm sau, số dư ở Assign Leave tính theo kỳ hiện tại nên Leave_02/07 có thể fail.
+      `removeAllStatusChips` dùng `getListElementSize` (không chờ): chip chưa vẽ thì còn chip Pending Approval, test vẫn đúng vì lọc theo tên + ngày.
 - [ ] Bước 9: chuyển verify sang giai đoạn 2, bật chạy song song khi cần (theo skill).

@@ -33,8 +33,8 @@ public final class DataFakerHelper {
         return "user" + getTimeSuffix();
     }
 
-    // Ghi chú cho đơn nghỉ phép, chỉ cần có nội dung
-    public static String getLeaveComment() {
+    // Câu ngắn cho ô Comment (đơn nghỉ phép, file đính kèm), chỉ cần có nội dung
+    public static String getShortComment() {
         return faker.lorem().sentence(4);
     }
 

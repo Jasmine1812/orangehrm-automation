@@ -44,12 +44,8 @@ public class AddUserPageObject extends BasePage {
         return PageGenerator.getPage(SystemUsersPageObject.class, driver);
     }
 
-    public String getUsernameErrorMessage() {
-        return getFieldErrorMessageByLabel("Username");
-    }
-
-    // Lỗi trùng Username do server trả về sau khi gõ xong, phải chờ đúng text
-    public boolean isUsernameErrorMessageDisplayed(String message) {
-        return isFieldErrorMessageDisplayedByLabel("Username", message);
+    // Lỗi trùng Username do server trả về sau khi gõ xong, phải chờ đúng text rồi mới đọc
+    public String getUsernameErrorMessage(String expectedMessage) {
+        return getFieldErrorMessageByLabelAfterWait("Username", expectedMessage);
     }
 }

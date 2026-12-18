@@ -67,7 +67,7 @@ public class MyInfoSteps {
 
     @When("The user adds the attachment {string}")
     public void theUserAddsTheAttachment(String fileName) {
-        String comment = DataFakerHelper.getLeaveComment();
+        String comment = DataFakerHelper.getShortComment();
         context.getScenarioContext().set("attachmentComment", comment);
         personalDetailsPage.clickToAddAttachmentButton();
         personalDetailsPage.uploadAttachmentFile(fileName);

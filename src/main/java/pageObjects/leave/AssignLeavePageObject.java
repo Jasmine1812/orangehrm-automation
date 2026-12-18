@@ -19,13 +19,9 @@ public class AssignLeavePageObject extends BasePage {
         selectItemInDropdownByLabel("Leave Type", leaveType);
     }
 
-    public String getLeaveBalanceText() {
-        return getElementText(AssignLeavePageUI.LEAVE_BALANCE_TEXT);
-    }
-
-    // Số dư hiện 0.00 trước, tải xong mới ra số thật: chờ đúng text
-    public boolean isLeaveBalanceTextDisplayed(String leaveBalance) {
-        return isElementTextDisplayed(AssignLeavePageUI.LEAVE_BALANCE_TEXT, leaveBalance);
+    // Số dư hiện 0.00 trước, tải xong mới ra số thật: chờ đúng text rồi mới đọc
+    public String getLeaveBalanceText(String expectedBalance) {
+        return getElementTextAfterWait(AssignLeavePageUI.LEAVE_BALANCE_TEXT, expectedBalance);
     }
 
     public void inputToFromDateTextbox(String fromDate) {
