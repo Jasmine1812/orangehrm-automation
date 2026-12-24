@@ -45,3 +45,5 @@ test-output/
 logs/
 allure-results/
 allure-report/
+# Lịch task cá nhân, không đưa lên GitHub
+docs/lich-task-*.md

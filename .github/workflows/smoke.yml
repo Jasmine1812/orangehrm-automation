@@ -1,0 +1,65 @@
+# Tên hiện trong tab Actions trên GitHub
+name: Smoke test
+
+# Khi nào thì chạy
+on:
+  # Cho phép bấm nút "Run workflow" để chạy tay
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+    # Chỉ sửa tài liệu thì không cần chạy test
+    paths-ignore: [ '**.md' ]
+
+# Chỉ cho quyền đọc code, không cho ghi vào repo
+permissions:
+  contents: read
+
+# Không cho 2 lần chạy cùng lúc, tránh dồn tải lên site demo
+concurrency:
+  group: smoke
+
+jobs:
+  smoke:
+    # Máy ảo Ubuntu của GitHub, đã có sẵn Chrome và Maven
+    runs-on: ubuntu-latest
+    # Quá 30 phút thì tự dừng, tránh treo
+    timeout-minutes: 30
+
+    steps:
+      # Tải code của repo về máy ảo
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Cài JDK 25 giống máy mình, cache thư viện Maven cho lần sau nhanh hơn
+      - name: Setup JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Run smoke
+        # Đặt id để bước sau hỏi được kết quả của bước này
+        id: smoke
+        # Fail thì chưa kết luận, để bước sau chạy lại
+        continue-on-error: true
+        # -B: chạy không tương tác, log gọn hơn
+        run: mvn -B clean test -Dheadless=true -Dcucumber.filter.tags="@smoke"
+
+      - name: Rerun failed
+        # Chỉ chạy khi bước smoke có test fail
+        if: steps.smoke.outcome == 'failure'
+        # Dòng grep: không có test nào được ghi lại thì báo fail luôn, tránh "pass" với 0 test
+        run: |
+          grep -h "feature" target/rerun/*.txt
+          mvn -B test -Dheadless=true -Dtest=RerunFailedRunner
+
+      - name: Upload Allure results
+        # Luôn lưu kết quả, kể cả khi test fail
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-results
+          path: target/allure-results
+          # Tự xóa sau 7 ngày
+          retention-days: 7
