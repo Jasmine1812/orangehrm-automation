@@ -6,7 +6,6 @@ import context.TestContext;
 import driver.DriverFactory;
 // Chọn đúng của io.cucumber.java, không chọn của TestNG hay JUnit
 import io.cucumber.java.After;
-import io.cucumber.java.AfterAll;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
 import models.Employee;
@@ -65,7 +64,7 @@ public class Hooks {
 
     // Chỉ chạy cho scenario có tag @cleanupEmployee
     @After(value = "@cleanupEmployee", order = 1)
-    public void deleteEmployee() {
+    public void deleteEmployee(Scenario scenario) {
         // Scenario fail trước khi sinh dữ liệu thì không có gì để xóa
         if (!context.getScenarioContext().contains("employee")) {
             return;
@@ -89,9 +88,11 @@ public class Hooks {
             // Chờ toast để chắc server đã xóa xong rồi mới đóng trình duyệt
             employeeListPage.getSuccessToastMessage();
             log.info("Đã xóa nhân viên {}", employeeId);
-            // Xóa lỗi thì chỉ ghi log, không che kết quả thật của test
         } catch (Exception e) {
+            // Xóa lỗi không làm fail test (không che kết quả thật), chỉ ghi log
             log.warn("Không xóa được nhân viên {}: {}", employeeId, e.getMessage());
+            // Ghi thêm vào report để người đọc Allure biết còn dữ liệu rác trên site
+            scenario.log("CẢNH BÁO: không xóa được nhân viên " + employeeId + ": " + e.getMessage());
         }
     }
 
@@ -100,11 +101,5 @@ public class Hooks {
     public void closeBrowser(Scenario scenario) {
         DriverFactory.quitDriver();
         log.info("===== KẾT THÚC: {} - {}", scenario.getName(), scenario.getStatus());
-    }
-
-    // Chạy một lần khi runner xong; bắt buộc static
-    @AfterAll
-    public static void killDriverProcesses() {
-        DriverFactory.killDriverProcesses();
     }
 }

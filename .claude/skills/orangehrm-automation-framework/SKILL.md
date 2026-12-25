@@ -71,14 +71,15 @@ Gọi từ trên xuống; không gọi ngược, không nhảy tầng.
     - Hàm mở menu/sidebar dùng chung, trả về page bằng `Class<T>`; hàm chờ loading.
     - Không `Thread.sleep`; dùng explicit wait với timeout lấy từ config.
 7. **DriverFactory** (`driver/`): tạo driver theo `BrowserList.valueOf(name.toUpperCase())`, set headless/options, lưu
-   vào `ThreadLocal`; hàm đóng gọi `quit()` rồi kill process driver còn sót (`pkill` trên Linux).
+   vào `ThreadLocal` ngay sau khi tạo (trước maximize); hàm đóng gọi `quit()` rồi xóa khỏi `ThreadLocal`. Không kill
+   process driver toàn máy (`pkill` kill nhầm driver của project khác hoặc fork chạy song song).
 
 Dùng chung:
 
 - **TestContext** (`context/`): giữ driver và `ScenarioContext`; PicoContainer tạo mới cho mỗi scenario.
 - **ScenarioContext**: dữ liệu chia sẻ giữa các step trong một scenario + `SoftAssert`.
 - **Hooks**: `@Before` mở browser và vào url; `@After` chụp ảnh khi `scenario.isFailed()` và attach vào report, dọn dữ
-  liệu theo tag, đóng driver; `@AfterAll` (static) kill driver còn sót.
+  liệu theo tag (lỗi dọn thì ghi log + `scenario.log`, không làm fail test), đóng driver.
 - **ConfigReader** (`config/`): load `config.properties` một lần; `get(key)` trả
   `System.getProperty(key, props.getProperty(key))`; thêm hàm trả int/boolean.
 - **Test data**: model trong `models/`, đọc JSON bằng Jackson, sinh dữ liệu bằng DataFaker.

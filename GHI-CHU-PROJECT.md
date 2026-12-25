@@ -29,12 +29,12 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 17/12/2026)
+## Tiến độ (cập nhật 25/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
 - [x] Bước 3: `driver/BrowserList` (CHROME, FIREFOX, EDGE) + `driver/DriverFactory`
-      (ThreadLocal, initDriver, getDriver, quitDriver, killDriverProcesses, options tắt password manager, headless).
+      (ThreadLocal, initDriver, getDriver, quitDriver, options tắt password manager, headless).
       Chrome chạy được.
       Firefox snap: trỏ `firefox.binary` trong config (đọc bằng `ConfigReader.getOptional`). Đã commit (e8654c4).
       Firefox: người dùng báo xong bước 3, Claude chưa tự chạy lại. Edge chưa thử trên máy này (không thấy lệnh microsoft-edge).
@@ -141,4 +141,16 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       kiến trúc tầng + thứ tự hook, cấu hình, cách chạy (theo tag, đổi browser, rerun), Allure/log, dữ liệu test, giới hạn đã biết.
       Đã thử lệnh `-Dcucumber.filter.tags="@smoke"`: chạy đúng 15 test (Chrome headless), 14/15 pass. Leave_06 fail vì site demo
       đang reset ("No leave types defined", hook dọn không đăng nhập Admin được); `RerunFailedRunner` chạy lại pass.
-- Bước 13 GitHub Actions: người dùng quyết định không làm (18/12/2026).
+- [x] Bước 13: GitHub Actions (24/12/2026, người dùng đổi quyết định "không làm" ngày 18/12, tự gõ). Đã commit, đã push (a7b48ae).
+    - `.github/workflows/smoke.yml`: chạy `@smoke` trên Chrome headless khi push vào master (bỏ qua nếu chỉ sửa `.md`) hoặc bấm Run workflow;
+      có test fail thì chạy `RerunFailedRunner`, fail cả 2 lần mới báo đỏ; lưu `allure-results` 7 ngày.
+    - Lần chạy đầu trên GitHub pass (~9 phút), không phải chạy lại. Nhánh "Rerun failed" chưa được kiểm chứng trên GitHub.
+- [x] Bước 14: sửa theo review của ChatGPT (25/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+    - `DriverFactory.initDriver`: `DRIVER.set(driver)` ngay sau khi tạo (trước maximize), lỗi maximize thì hook vẫn đóng được browser.
+    - Bỏ `DriverFactory.killDriverProcesses` (`pkill -x` kill cả driver của project khác) và `@AfterAll` trong Hooks; chỉ dùng `driver.quit()`.
+    - `Hooks.deleteEmployee(Scenario)`: xóa lỗi thì thêm `scenario.log("CẢNH BÁO: ...")` để hiện trong report, test vẫn không fail.
+    - `BasePage.clickAndWaitForPageLoad`: thêm comment chỉ dùng cho link tải lại cả trang (OrangeHRM không phải SPA thuần).
+    - Không sửa: ID theo mili giây (chỉ rủi ro khi chạy song song, chưa bật).
+    - Skill: sửa mục DriverFactory và Hooks cho khớp.
+    - `mvn clean test -Dheadless=true -Dcucumber.filter.tags="@smoke"` 15/15 pass (Chrome headless, ~7,5 phút), không còn `chromedriver` sót.
+      Chưa ép lỗi hook dọn để xem dòng cảnh báo trong Allure.

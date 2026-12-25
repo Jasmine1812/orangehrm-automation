@@ -56,6 +56,9 @@ public class DriverFactory {
             case EDGE -> new EdgeDriver(createEdgeOptions(headless));
         };
 
+        // Lưu ngay sau khi tạo: các bước sau có lỗi (maximize) thì quitDriver() vẫn tìm thấy driver để đóng
+        DRIVER.set(driver);
+
         // Chạy có giao diện thì phóng to cửa sổ; headless đã set kích thước qua tham số
         if (!headless) {
             driver.manage().window().maximize();
@@ -63,9 +66,6 @@ public class DriverFactory {
 
         // {} là chỗ điền tham số, Log4j tự ghép chuỗi, không cần dùng dấu +
         log.info("Mở trình duyệt {} (headless = {})", browser, headless);
-
-        // Lưu driver vào ô nhớ của luồng hiện tại
-        DRIVER.set(driver);
         return driver;
     }
 
@@ -94,33 +94,6 @@ public class DriverFactory {
             } finally {
                 // Luôn xóa khỏi ThreadLocal, kể cả khi quit() lỗi, tránh rò rỉ bộ nhớ
                 DRIVER.remove();
-            }
-        }
-    }
-
-    /**
-     * Kill các tiến trình driver còn sót lại (khi test bị dừng giữa chừng).
-     * Chỉ gọi một lần ở cuối cùng (@AfterAll), không gọi sau từng scenario vì sẽ kill nhầm driver của luồng khác.
-     */
-    public static void killDriverProcesses() {
-        // Tên tiến trình driver của 3 trình duyệt
-        String[] driverNames = {"chromedriver", "geckodriver", "msedgedriver"};
-        // Kiểm tra hệ điều hành đang chạy
-        boolean isWindows = System.getProperty("os.name").toLowerCase().contains("win");
-
-        for (String name : driverNames) {
-            try {
-                // Windows dùng taskkill, Linux/Mac dùng pkill
-                ProcessBuilder builder = isWindows
-                        ? new ProcessBuilder("taskkill", "/F", "/IM", name + ".exe", "/T")
-                        // -x: chỉ kill tiến trình có tên trùng khớp hoàn toàn, không kill nhầm lệnh khác có nhắc tên driver
-                        : new ProcessBuilder("pkill", "-x", name);
-                // Chạy lệnh và chờ chạy xong
-                builder.start().waitFor();
-            } catch (Exception e) {
-                // Không có tiến trình nào để kill thì bỏ qua, không làm fail test
-                // warn: có vấn đề nhưng không làm fail test
-                log.warn("Không kill được {}: {}", name, e.getMessage());
             }
         }
     }

@@ -309,6 +309,8 @@ public abstract class BasePage {
     }
 
     // Click một link chuyển trang rồi chờ trang mới load xong
+    // Chỉ dùng cho link tải lại cả trang (sidebar, topbar, tab nhân viên): OrangeHRM tải trang mới cho mỗi module nên element cũ chắc chắn stale.
+    // Không dùng cho thao tác không đổi trang (mở popup, dropdown): element không stale, sẽ chờ hết longWait rồi lỗi.
     private void clickAndWaitForPageLoad(String locator, String... params) {
         // Giữ lại element để lát nữa kiểm tra nó đã stale chưa
         WebElement element = waitForElementClickable(locator, params);
