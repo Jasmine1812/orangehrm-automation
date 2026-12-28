@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 25/12/2026)
+## Tiến độ (cập nhật 28/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -162,3 +162,9 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Edge Leave_05 fail do site: đăng nhập bằng user ESS vừa tạo, ảnh chụp ở trang Login báo "No User Found"; rerun pass.
       Có thể bổ sung sau: bước đăng nhập ESS chờ Dashboard để báo lỗi đúng chỗ.
     - Edge: cảnh báo CDP 159 (Selenium 4.54 hỗ trợ đến 158), không ảnh hưởng test.
+- [x] Bước 16: chờ Dashboard sau khi đăng nhập ESS (28/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+    - `DashboardPageObject.waitForDashboardLoaded` (chờ URL `/dashboard/index`); gọi trong step "The user logs in with the new employee account"
+      và 2 lần đăng nhập ở tiền điều kiện của Leave_06, Leave_07. Đăng nhập hỏng thì fail ngay tại bước đăng nhập.
+    - Step mới "The user tries to log in with the new employee account" (không chờ) cho Admin_05, Admin_06 (mong đợi đăng nhập hỏng).
+    - Chạy 10 scenario bị ảnh hưởng (Admin_02/05/06, PIM_03, Leave_04 đến 07, MyInfo_01/04): 10/10 pass (Chrome headless, ~7 phút).
+      Chưa chạy lại cả suite; chưa ép đăng nhập hỏng để xem lỗi báo ở đúng bước.

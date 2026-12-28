@@ -9,4 +9,9 @@ public class DashboardPageObject extends BasePage {
     public DashboardPageObject(WebDriver driver) {
         super(driver);
     }
+
+    // Gọi sau khi đăng nhập đúng: đăng nhập hỏng thì lỗi báo ngay tại đây, kèm URL hiện tại
+    public void waitForDashboardLoaded() {
+        waitForUrlContains("/dashboard/index");
+    }
 }

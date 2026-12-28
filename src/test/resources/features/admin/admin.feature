@@ -54,7 +54,7 @@ Feature: Admin - User management
     When The user changes the user status to "Disabled"
     Then The success message should be "Successfully Updated"
     When The user logs out
-    And The user logs in with the new employee account
+    And The user tries to log in with the new employee account
     Then The login error message should be "Account disabled"
 
   @Admin_06 @smoke @cleanupEmployee
@@ -64,5 +64,5 @@ Feature: Admin - User management
     When The user deletes the user
     Then The success message should be "Successfully Deleted"
     When The user logs out
-    And The user logs in with the new employee account
+    And The user tries to log in with the new employee account
     Then The login error message should be "Invalid credentials"

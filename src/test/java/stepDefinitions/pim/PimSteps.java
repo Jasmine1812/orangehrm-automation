@@ -81,9 +81,20 @@ public class PimSteps {
 
     @When("The user logs in with the new employee account")
     public void theUserLogsInWithTheNewEmployeeAccount() {
+        // Chờ Dashboard để chắc đã đăng nhập được, các bước sau mới chạy tiếp
+        loginWithNewEmployeeAccount().waitForDashboardLoaded();
+    }
+
+    // Dùng cho case mong đợi đăng nhập hỏng (Admin_05, Admin_06) nên không chờ Dashboard
+    @When("The user tries to log in with the new employee account")
+    public void theUserTriesToLogInWithTheNewEmployeeAccount() {
+        loginWithNewEmployeeAccount();
+    }
+
+    private DashboardPageObject loginWithNewEmployeeAccount() {
         SystemUser systemUser = context.getScenarioContext().get("systemUser", SystemUser.class);
         LoginPageObject loginPage = PageGenerator.getPage(LoginPageObject.class, context.getDriver());
-        loginPage.loginToSystem(systemUser.username(), systemUser.password());
+        return loginPage.loginToSystem(systemUser.username(), systemUser.password());
     }
 
     // ===== Sửa, tìm, xóa =====

@@ -117,12 +117,12 @@ public class LeaveSteps {
         SystemUser systemUser = context.getScenarioContext().get("systemUser", SystemUser.class);
         LoginPageObject loginPage = PageGenerator.getPage(DashboardPageObject.class, context.getDriver())
                 .logoutToSystem(LoginPageObject.class);
-        loginPage.loginToSystem(systemUser.username(), systemUser.password());
+        loginPage.loginToSystem(systemUser.username(), systemUser.password()).waitForDashboardLoaded();
         theUserAppliesForOneWorkingDayOfLeave(leaveType);
         // Chờ toast để chắc đơn đã lưu rồi mới đăng xuất
         applyLeavePage.getSuccessToastMessage();
         loginPage = applyLeavePage.logoutToSystem(LoginPageObject.class);
-        loginPage.loginToSystem(ConfigReader.get("admin.username"), ConfigReader.get("admin.password"));
+        loginPage.loginToSystem(ConfigReader.get("admin.username"), ConfigReader.get("admin.password")).waitForDashboardLoaded();
     }
 
     // ===== Leave List (Admin) =====
