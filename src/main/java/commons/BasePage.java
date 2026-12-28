@@ -309,14 +309,14 @@ public abstract class BasePage {
     }
 
     // Click một link chuyển trang rồi chờ trang mới load xong
-    // Chỉ dùng cho link tải lại cả trang (sidebar, topbar, tab nhân viên): OrangeHRM tải trang mới cho mỗi module nên element cũ chắc chắn stale.
-    // Không dùng cho thao tác không đổi trang (mở popup, dropdown): element không stale, sẽ chờ hết longWait rồi lỗi.
+    // Chỉ dùng cho link tải lại cả trang (sidebar, topbar, tab nhân viên): OrangeHRM tải trang mới cho mỗi module nên thẻ html cũ chắc chắn stale.
+    // Không dùng cho thao tác không đổi trang (mở popup, dropdown): thẻ html không stale, sẽ chờ hết longWait rồi lỗi.
     private void clickAndWaitForPageLoad(String locator, String... params) {
-        // Giữ lại element để lát nữa kiểm tra nó đã stale chưa
-        WebElement element = waitForElementClickable(locator, params);
-        element.click();
-        // Element cũ stale nghĩa là trang cũ đã bị thay, đã bắt đầu sang trang mới
-        longWait.until(ExpectedConditions.stalenessOf(element));
+        // Giữ thẻ html của trang cũ. Không dùng link vừa bấm: link trong menu con biến mất ngay khi menu đóng, lúc trang cũ vẫn còn
+        WebElement oldPage = waitForElementPresence("css=html");
+        clickToElement(locator, params);
+        // Thẻ html cũ stale nghĩa là cả trang cũ đã bị thay, đã sang trang mới
+        longWait.until(ExpectedConditions.stalenessOf(oldPage));
         // Tiêu đề hiện ra nghĩa là khung trang mới đã vẽ xong
         waitForElementVisible(BasePageUI.PAGE_HEADER);
         // Lúc này vẫn còn spinner tải dữ liệu, chờ chúng biến mất
