@@ -21,6 +21,8 @@ public class AddEntitlementPageObject extends BasePage {
     }
 
     public void selectItemInLeavePeriodDropdown(String leavePeriod) {
+        // Trang tự chọn kỳ hiện tại sau khi tải; chờ xong rồi mới chọn, nếu không kỳ vừa chọn bị ghi đè
+        waitForDropdownDefaultSelected("Leave Period");
         selectItemInDropdownByLabel("Leave Period", leavePeriod);
     }
 

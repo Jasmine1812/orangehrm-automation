@@ -184,3 +184,15 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Giả lập hôm nay = 31/12/2026 trong bản sao project: trước sửa Leave_02/04/07 fail, sau sửa cả nhóm Leave 7/7 pass.
       Ngày thật: 31/31 pass (Chrome headless, 3 nhóm song song ở bản sao). Chưa chạy Firefox, Edge.
     - Bảng tính: cột "Các bước" của Leave_02 đã đổi thứ tự (nhập ngày rồi mới kiểm Leave Balance) cho khớp code.
+- [x] Bước 18: sửa tiếp 5 vấn đề mức Vừa sau review (28/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+    - Đăng nhập Admin (`LoginSteps`) chờ Dashboard. `Hooks.deleteEmployee` cố ý không chờ: đăng nhập lại có thể về trang đang mở dở
+      (PIM_04 về `/pim/addEmployee`), chờ Dashboard thì báo CẢNH BÁO sai.
+    - "The user should be on the login page": `LoginPageObject.isLoginPageDisplayed` kiểm URL `/auth/login` + nút Login (thay `isLoginButtonDisplayed`).
+    - `isRecordsFoundTextDisplayed` chờ 15 giây (LONG_TIMEOUT) thay vì 5.
+    - Chờ form tải xong (đã đo trên site: lớp loading hiện cùng lúc với form): Contact Details và Apply chờ một ô hiện ra rồi mới chờ loading biến mất;
+      Add Entitlements chờ Leave Period, Leave List chờ From Date được trang tự điền (trễ ~0,4 giây, có thể ghi đè giá trị test nhập);
+      Add User chờ URL `/admin/saveSystemUser` (trang danh sách cũng có ô lọc "User Role").
+    - `smoke.yml`: bước "Report flaky tests" ghi "Có test chập chờn" + danh sách scenario vào tóm tắt của GitHub Actions, job vẫn xanh nếu chạy lại pass.
+      Mới thử script ở máy bằng file rerun giả, chưa thấy chạy thật trên GitHub (chỉ hiện khi có test fail).
+    - Chrome headless: 31/31 pass (3 nhóm song song ở bản sao); thêm 6 scenario với mạng chậm giả lập (+600ms mỗi request): 6/6 pass.
+      Sau khi sửa lại hook: chạy lại PIM_03, PIM_04, PIM_08 pass, không còn cảnh báo. Chưa chạy Firefox, Edge.

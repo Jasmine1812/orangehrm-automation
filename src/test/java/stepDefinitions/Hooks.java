@@ -76,6 +76,7 @@ public class Hooks {
             loginPage.openPageUrl(ConfigReader.get("url") + "/web/index.php/auth/logout");
             DashboardPageObject dashboardPage = loginPage.loginToSystem(
                     ConfigReader.get("admin.username"), ConfigReader.get("admin.password"));
+            // Không chờ Dashboard: đăng nhập lại có thể về trang đang mở dở (PIM_04 về /pim/addEmployee), menu PIM trang nào cũng có
             EmployeeListPageObject employeeListPage = dashboardPage.openSidebarMenu("PIM", EmployeeListPageObject.class);
             employeeListPage.searchEmployeeById(employeeId);
             // PIM_08 đã xóa trong test, PIM_04 không lưu được: không còn gì để xóa.

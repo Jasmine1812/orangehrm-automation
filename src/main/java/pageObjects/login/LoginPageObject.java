@@ -43,7 +43,8 @@ public class LoginPageObject extends BasePage {
         return getFieldErrorMessageByName(fieldName);
     }
 
-    public boolean isLoginButtonDisplayed() {
-        return isElementDisplayed(LoginPageUI.LOGIN_BUTTON);
+    // Kiểm cả URL: trang khác cũng có thể có nút type='submit' nên chỉ thấy nút thì chưa đủ
+    public boolean isLoginPageDisplayed() {
+        return isUrlContains("/auth/login") && isElementDisplayed(LoginPageUI.LOGIN_BUTTON);
     }
 }

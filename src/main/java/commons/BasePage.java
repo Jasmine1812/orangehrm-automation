@@ -441,6 +441,15 @@ public abstract class BasePage {
         longWait.until(ExpectedConditions.urlContains(urlPart));
     }
 
+    // Kiểm tra URL chứa một đoạn, chờ tối đa LONG_TIMEOUT vì trang có thể đang chuyển; chỉ trả true/false cho step so sánh
+    protected boolean isUrlContains(String urlPart) {
+        try {
+            return longWait.until(ExpectedConditions.urlContains(urlPart));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     // Chờ ô nhập có giá trị; dùng cho ô được trang tự điền sau khi tải dữ liệu
     protected void waitForTextboxValueNotEmpty(String locator, String... params) {
         By by = getByLocator(locator, params);
@@ -455,7 +464,15 @@ public abstract class BasePage {
         });
     }
 
-    // Chờ lớp phủ loading trên form biến mất; gọi trước khi bấm nút trong form
+    // Chờ dropdown có giá trị mặc định do trang tự điền (đang rỗng thì hiện "-- Select --").
+    // Chọn trước khi trang điền xong thì giá trị mặc định có thể ghi đè lên
+    protected void waitForDropdownDefaultSelected(String label) {
+        By by = getByLocator(BasePageUI.DROPDOWN_BY_LABEL, label);
+        longWait.until(ExpectedConditions.not(ExpectedConditions.textToBe(by, "-- Select --")));
+    }
+
+    // Chờ lớp phủ loading trên form biến mất; gọi trước khi bấm nút trong form.
+    // Không có lớp phủ thì qua ngay: form vừa mở phải chờ một ô trong form hiện ra trước (lớp phủ hiện cùng lúc với form)
     protected void waitForFormLoaderInvisible() {
         waitForListElementInvisible(BasePageUI.FORM_LOADER);
     }
@@ -481,9 +498,15 @@ public abstract class BasePage {
 
     // ===== Component: bảng =====
 
-    // Chờ nhãn kết quả đúng text; text khác (hoặc bảng chưa tải xong) thì trả false
+    // Chờ nhãn kết quả đúng text; hết LONG_TIMEOUT vẫn là text khác thì trả false.
+    // Không dùng isElementDisplayed vì hàm đó chỉ chờ SHORT_TIMEOUT, site chậm sẽ fail sai
     public boolean isRecordsFoundTextDisplayed(String text) {
-        return isElementDisplayed(BasePageUI.RECORDS_FOUND_TEXT, text);
+        try {
+            waitForElementVisible(BasePageUI.RECORDS_FOUND_TEXT, text);
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     // Chờ nhãn kết quả là một trong hai text; quá LONG_TIMEOUT mà không thấy cả hai thì ném TimeoutException

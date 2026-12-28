@@ -1,6 +1,7 @@
 package pageObjects.leave;
 
 import commons.BasePage;
+import commons.BasePageUI;
 import org.openqa.selenium.WebDriver;
 import pageUIs.leave.LeaveListPageUI;
 
@@ -12,6 +13,8 @@ public class LeaveListPageObject extends BasePage {
 
     // Lọc đúng một đơn: theo trạng thái, khoảng ngày và tên nhân viên
     public void searchLeave(String status, String fromDate, String toDate, String employeeName) {
+        // Trang tự điền From Date, To Date sau khi tải; chờ xong rồi mới nhập, nếu không ngày vừa nhập bị ghi đè
+        waitForTextboxValueNotEmpty(BasePageUI.TEXTBOX_BY_LABEL, "From Date");
         removeAllStatusChips();
         selectItemInDropdownByLabel("Show Leave with Status", status);
         inputToTextboxByLabel("From Date", fromDate);

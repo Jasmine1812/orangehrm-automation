@@ -47,12 +47,34 @@ jobs:
         run: mvn -B clean test -Dheadless=true -Dcucumber.filter.tags="@smoke"
 
       - name: Rerun failed
+        # Đặt id để bước tóm tắt biết chạy lại pass hay fail
+        id: rerun
         # Chỉ chạy khi bước smoke có test fail
         if: steps.smoke.outcome == 'failure'
         # Dòng grep: không có test nào được ghi lại thì báo fail luôn, tránh "pass" với 0 test
         run: |
           grep -h "feature" target/rerun/*.txt
           mvn -B test -Dheadless=true -Dtest=RerunFailedRunner
+
+      - name: Report flaky tests
+        # Có test fail lần đầu thì ghi vào trang tóm tắt, kể cả khi chạy lại đã pass (job vẫn xanh)
+        if: always() && steps.smoke.outcome == 'failure'
+        env:
+          RERUN_OUTCOME: ${{ steps.rerun.outcome }}
+        run: |
+          if [ "$RERUN_OUTCOME" = "success" ]; then
+            title="Có test chập chờn: fail lần đầu, chạy lại thì pass"
+            echo "::warning::$title"
+          else
+            title="Có test fail, chạy lại vẫn không pass"
+          fi
+          # Mỗi scenario fail lần đầu là một dòng, dạng login.feature:8
+          failed=$(grep -ohsE '[A-Za-z]+\.feature(:[0-9]+)+' target/rerun/*.txt | sed 's/^/- /' || true)
+          {
+            echo "### $title"
+            echo
+            echo "${failed:-Không có scenario nào được ghi lại, xem log của bước Run smoke}"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Allure results
         # Luôn lưu kết quả, kể cả khi test fail

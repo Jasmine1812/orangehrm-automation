@@ -36,6 +36,8 @@ public class LoginSteps {
         // Tài khoản lấy từ config, không ghi trong feature
         dashboardPage = loginPage.loginToSystem(
                 ConfigReader.get("admin.username"), ConfigReader.get("admin.password"));
+        // Đăng nhập hỏng thì fail ngay ở bước này, không để bước sau báo lỗi sai chỗ
+        dashboardPage.waitForDashboardLoaded();
     }
 
     @When("The user logs in with username {string} and password {string}")
@@ -69,7 +71,8 @@ public class LoginSteps {
     @And("The user should still be on the login page")
     @Then("The user should be on the login page")
     public void theUserShouldStillBeOnTheLoginPage() {
-        verify().assertTrue(loginPage.isLoginButtonDisplayed(), "[Login] - login button");
+        boolean isLoginPageDisplayed = loginPage.isLoginPageDisplayed();
+        verify().assertTrue(isLoginPageDisplayed, "[Login] - login page, current URL: " + loginPage.getPageUrl());
     }
 
     @When("The user logs out")

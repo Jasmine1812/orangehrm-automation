@@ -11,6 +11,8 @@ public class AddUserPageObject extends BasePage {
     }
 
     public void selectItemInUserRoleDropdown(String userRole) {
+        // Trang danh sách cũng có ô lọc "User Role": chưa sang trang Add User thì bắt nhầm ô lọc
+        waitForUrlContains("/admin/saveSystemUser");
         // Đây là thao tác đầu tiên trên form: chờ lớp phủ loading biến mất, nếu không click bị chặn
         waitForFormLoaderInvisible();
         selectItemInDropdownByLabel("User Role", userRole);
