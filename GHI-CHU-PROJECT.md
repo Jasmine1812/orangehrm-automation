@@ -154,3 +154,11 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Skill: sửa mục DriverFactory và Hooks cho khớp.
     - `mvn clean test -Dheadless=true -Dcucumber.filter.tags="@smoke"` 15/15 pass (Chrome headless, ~7,5 phút), không còn `chromedriver` sót.
       Chưa ép lỗi hook dọn để xem dòng cảnh báo trong Allure.
+- [x] Bước 15: chạy cả suite trên 3 browser, headless (25/12/2026, sau Bước 14).
+    - Chrome 31/31 (~12 phút). Firefox 30/31 (~14 phút), rerun pass. Edge 159 30/31 (~13 phút), rerun pass. Edge chạy lần đầu trên máy này.
+    - Firefox Leave_07 fail vì lỗi thật (không phải do Firefox): DataFaker sinh họ "O'Keefe", dấu `'` làm hỏng XPath tìm theo tên nhân viên
+      (`InvalidSelectorException`). Xảy ra ngẫu nhiên với mọi browser. Đã sửa (Claude sửa theo yêu cầu, chưa commit):
+      `DataFakerHelper.lettersOnly` bỏ ký tự không phải chữ cái ở first name và last name. Chạy lại Leave_07 Firefox: pass.
+    - Edge Leave_05 fail do site: đăng nhập bằng user ESS vừa tạo, ảnh chụp ở trang Login báo "No User Found"; rerun pass.
+      Có thể bổ sung sau: bước đăng nhập ESS chờ Dashboard để báo lỗi đúng chỗ.
+    - Edge: cảnh báo CDP 159 (Selenium 4.54 hỗ trợ đến 158), không ảnh hưởng test.
