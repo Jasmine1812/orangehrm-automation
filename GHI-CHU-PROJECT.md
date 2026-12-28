@@ -153,7 +153,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Không sửa: ID theo mili giây (chỉ rủi ro khi chạy song song, chưa bật).
     - Skill: sửa mục DriverFactory và Hooks cho khớp.
     - `mvn clean test -Dheadless=true -Dcucumber.filter.tags="@smoke"` 15/15 pass (Chrome headless, ~7,5 phút), không còn `chromedriver` sót.
-      Chưa ép lỗi hook dọn để xem dòng cảnh báo trong Allure.
+      Đã ép lỗi hook dọn để xem dòng cảnh báo trong Allure (28/12/2026, xem Bước 16).
 - [x] Bước 15: chạy cả suite trên 3 browser, headless (25/12/2026, sau Bước 14).
     - Chrome 31/31 (~12 phút). Firefox 30/31 (~14 phút), rerun pass. Edge 159 30/31 (~13 phút), rerun pass. Edge chạy lần đầu trên máy này.
     - Firefox Leave_07 fail vì lỗi thật (không phải do Firefox): DataFaker sinh họ "O'Keefe", dấu `'` làm hỏng XPath tìm theo tên nhân viên
@@ -162,9 +162,13 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Edge Leave_05 fail do site: đăng nhập bằng user ESS vừa tạo, ảnh chụp ở trang Login báo "No User Found"; rerun pass.
       Có thể bổ sung sau: bước đăng nhập ESS chờ Dashboard để báo lỗi đúng chỗ.
     - Edge: cảnh báo CDP 159 (Selenium 4.54 hỗ trợ đến 158), không ảnh hưởng test.
-- [x] Bước 16: chờ Dashboard sau khi đăng nhập ESS (28/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+- [x] Bước 16: chờ Dashboard sau khi đăng nhập ESS (28/12/2026, người dùng yêu cầu Claude sửa). Đã commit, đã push (4abdb5a).
     - `DashboardPageObject.waitForDashboardLoaded` (chờ URL `/dashboard/index`); gọi trong step "The user logs in with the new employee account"
       và 2 lần đăng nhập ở tiền điều kiện của Leave_06, Leave_07. Đăng nhập hỏng thì fail ngay tại bước đăng nhập.
     - Step mới "The user tries to log in with the new employee account" (không chờ) cho Admin_05, Admin_06 (mong đợi đăng nhập hỏng).
     - Chạy 10 scenario bị ảnh hưởng (Admin_02/05/06, PIM_03, Leave_04 đến 07, MyInfo_01/04): 10/10 pass (Chrome headless, ~7 phút).
-      Chưa chạy lại cả suite; chưa ép đăng nhập hỏng để xem lỗi báo ở đúng bước.
+      Cả suite (28/12/2026, Chrome headless): 31/31 pass, không phải rerun. Claude chạy 3 nhóm cùng lúc ở 3 bản sao project
+      (Login + Admin, PIM + My Info, Leave), ~5 phút; framework vẫn chạy tuần tự. GitHub Actions `@smoke` của 4abdb5a: pass (~7 phút).
+    - Ép đăng nhập ESS sai mật khẩu (Leave_05): fail đúng ở bước đăng nhập, lỗi ghi URL `/auth/login`, có ảnh trong Allure, nhân viên vẫn được xóa.
+    - Ép lỗi hook dọn (PIM_01): test vẫn pass, Allure có dòng "CẢNH BÁO: không xóa được nhân viên ..." ở `deleteEmployee`, browser vẫn đóng.
+      Code ép lỗi đã bỏ.
