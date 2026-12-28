@@ -17,9 +17,9 @@ Feature: Leave - Entitlement, assign, apply and approve
     Given A new employee has been added
     And The employee has been given "10" days of "CAN - Personal" leave
     And The user is on the Assign Leave page
-    When The user selects the employee and the leave type "CAN - Personal"
+    When The user enters one working day of "CAN - Personal" leave for the employee
     Then The leave balance should be "10.00 Day(s)"
-    When The user assigns one working day of "CAN - Personal" leave
+    When The user submits the assigned leave
     Then The success message should be "Successfully Saved"
     When The user searches the leave list for the employee with status "Scheduled"
     Then The leave status should be "Scheduled (1.00)"
@@ -69,5 +69,5 @@ Feature: Leave - Entitlement, assign, apply and approve
     Then The leave status should be "Rejected (1.00)"
     # Đơn bị từ chối thì không trừ số dư
     Given The user is on the Assign Leave page
-    When The user selects the employee and the leave type "CAN - Personal"
+    When The user enters one working day of "CAN - Personal" leave for the employee
     Then The leave balance should be "10.00 Day(s)"

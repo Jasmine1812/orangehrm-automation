@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -25,7 +26,7 @@ public final class DateHelper {
     }
 
     // Ngày làm việc gần nhất sau hôm nay (bỏ thứ 7, chủ nhật, ngày lễ của site); đơn nghỉ ngày tương lai mới có trạng thái Scheduled.
-    // Giới hạn: chạy ngày 31/12 thì ngày tìm được sang năm sau, số dư phép ở Assign Leave (theo kỳ hiện tại) sẽ khác
+    // Chạy ngày 31/12 thì ngày tìm được sang năm sau, thuộc kỳ phép khác: xem getLeavePeriodsForNextWorkingDay
     public static LocalDate getNextWorkingDay() {
         LocalDate date = LocalDate.now().plusDays(1);
         while (isDayOff(date)) {
@@ -51,5 +52,14 @@ public final class DateHelper {
         LocalDate firstDay = date.withDayOfYear(1);
         LocalDate lastDay = date.withMonth(12).withDayOfMonth(31);
         return toSiteFormat(firstDay) + " - " + toSiteFormat(lastDay);
+    }
+
+    // Các kỳ phép cần có số dư để nghỉ ngày làm việc kế tiếp. Set bỏ giá trị trùng nên bình thường chỉ có 1 kỳ;
+    // chạy ngày 31/12 thì có 2: kỳ của ngày nghỉ, và kỳ hiện tại vì trang Apply chỉ hiện form khi kỳ hiện tại còn số dư
+    public static Set<String> getLeavePeriodsForNextWorkingDay() {
+        Set<String> leavePeriods = new LinkedHashSet<>();
+        leavePeriods.add(getLeavePeriod(LocalDate.now()));
+        leavePeriods.add(getLeavePeriod(getNextWorkingDay()));
+        return leavePeriods;
     }
 }

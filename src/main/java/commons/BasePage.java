@@ -486,6 +486,13 @@ public abstract class BasePage {
         return isElementDisplayed(BasePageUI.RECORDS_FOUND_TEXT, text);
     }
 
+    // Chờ nhãn kết quả là một trong hai text; quá LONG_TIMEOUT mà không thấy cả hai thì ném TimeoutException
+    protected void waitForRecordsFoundText(String text, String otherText) {
+        longWait.until(ExpectedConditions.or(
+                ExpectedConditions.visibilityOfElementLocated(getByLocator(BasePageUI.RECORDS_FOUND_TEXT, text)),
+                ExpectedConditions.visibilityOfElementLocated(getByLocator(BasePageUI.RECORDS_FOUND_TEXT, otherText))));
+    }
+
     // Lấy text một ô theo tên cột, ví dụ ("Last Name", "1"); gọi sau khi bảng đã tải xong
     public String getTableCellTextByColumnName(String columnName, String rowIndex) {
         // Bảng vừa mở có thể vẽ dòng rỗng trước khi có dữ liệu: chờ nhãn kết quả hiện ra

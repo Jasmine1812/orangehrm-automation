@@ -113,7 +113,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       `openLeaveListPage` (LeaveSteps) đổi tên `openLeaveModule`; Entitlements chờ trang một lần trong step; xóa comment thừa ở PimSteps.
       Đã chạy lại 18/12/2026: `mvn clean test -Dheadless=true` 31/31 pass (Chrome headless, ~14 phút), file rerun rỗng.
       Bảng tính: cột Trạng thái Admin_01 đến MyInfo_04 đã đổi sang Pass (18/12/2026).
-    - Còn giới hạn: chạy ngày 31/12 thì ngày nghỉ sang năm sau, số dư ở Assign Leave tính theo kỳ hiện tại nên Leave_02/07 có thể fail.
+    - Còn giới hạn: chạy ngày 31/12 thì ngày nghỉ sang năm sau, số dư ở Assign Leave tính theo kỳ hiện tại nên Leave_02/07 có thể fail. Đã sửa ở Bước 17.
       `removeAllStatusChips` dùng `getListElementSize` (không chờ): chip chưa vẽ thì còn chip Pending Approval, test vẫn đúng vì lọc theo tên + ngày.
 - [x] Bước 9: chuyển verify sang giai đoạn 2 (không bật song song).
     - Đã commit phần sửa sau review (e37f839, 18/12/2026).
@@ -172,3 +172,15 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Ép đăng nhập ESS sai mật khẩu (Leave_05): fail đúng ở bước đăng nhập, lỗi ghi URL `/auth/login`, có ảnh trong Allure, nhân viên vẫn được xóa.
     - Ép lỗi hook dọn (PIM_01): test vẫn pass, Allure có dòng "CẢNH BÁO: không xóa được nhân viên ..." ở `deleteEmployee`, browser vẫn đóng.
       Code ép lỗi đã bỏ.
+- [x] Bước 17: sửa 3 vấn đề sau review (28/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+    - Login_03 pass giả: `LoginPageObject.getFieldErrorMessage` gọi `getFieldErrorMessageByName` (đọc đúng lỗi dưới từng ô); bỏ `LoginPageUI.FIELD_ERROR_MESSAGE`.
+      Đã thử chỉ bỏ trống Username: ô username trả "Required", ô password báo không có lỗi.
+    - Hook dọn: `EmployeeListPageObject.isEmployeeFoundAfterSearch` chờ "(1) Record Found" hoặc "No Records Found" (`BasePage.waitForRecordsFoundText`, 15 giây);
+      không thấy cả hai thì ném lỗi, hook ghi CẢNH BÁO. Bỏ `isEmployeeRowDisplayed`, `EMPLOYEE_ROW_BY_ID`.
+    - Leave cuối năm: số dư ở Assign Leave tính theo kỳ chứa ngày nghỉ (đã thử trên site: đổi sau khi nhập đủ From và To), nên step
+      "The user enters one working day of ... leave for the employee" nhập cả ngày rồi mới kiểm số dư, "The user submits the assigned leave" bấm Assign.
+      Trang Apply chỉ hiện form khi kỳ hiện tại còn số dư (Leave_04/06/07 cũng fail ngày 31/12), nên tiền điều kiện cấp phép cho cả 2 kỳ
+      (`DateHelper.getLeavePeriodsForNextWorkingDay`; ngày thường chỉ có 1 kỳ).
+    - Giả lập hôm nay = 31/12/2026 trong bản sao project: trước sửa Leave_02/04/07 fail, sau sửa cả nhóm Leave 7/7 pass.
+      Ngày thật: 31/31 pass (Chrome headless, 3 nhóm song song ở bản sao). Chưa chạy Firefox, Edge.
+    - Bảng tính: cột "Các bước" của Leave_02 đã đổi thứ tự (nhập ngày rồi mới kiểm Leave Balance) cho khớp code.

@@ -38,8 +38,9 @@ public class LoginPageObject extends BasePage {
         return getElementText(LoginPageUI.ERROR_MESSAGE);
     }
 
+    // fieldName là name của ô (username, password): đọc đúng lỗi nằm dưới ô đó
     public String getFieldErrorMessage(String fieldName) {
-        return getElementText(LoginPageUI.FIELD_ERROR_MESSAGE, fieldName);
+        return getFieldErrorMessageByName(fieldName);
     }
 
     public boolean isLoginButtonDisplayed() {

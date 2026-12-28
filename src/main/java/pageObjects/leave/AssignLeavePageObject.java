@@ -19,7 +19,8 @@ public class AssignLeavePageObject extends BasePage {
         selectItemInDropdownByLabel("Leave Type", leaveType);
     }
 
-    // Số dư hiện 0.00 trước, tải xong mới ra số thật: chờ đúng text rồi mới đọc
+    // Gọi sau khi nhập ngày: site tính số dư theo kỳ phép chứa ngày nghỉ, chưa nhập ngày thì tính theo kỳ hiện tại.
+    // Số dư cập nhật chậm hơn thao tác nhập: chờ đúng text rồi mới đọc
     public String getLeaveBalanceText(String expectedBalance) {
         return getElementTextAfterWait(AssignLeavePageUI.LEAVE_BALANCE_TEXT, expectedBalance);
     }

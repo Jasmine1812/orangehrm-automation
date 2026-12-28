@@ -78,8 +78,9 @@ public class Hooks {
                     ConfigReader.get("admin.username"), ConfigReader.get("admin.password"));
             EmployeeListPageObject employeeListPage = dashboardPage.openSidebarMenu("PIM", EmployeeListPageObject.class);
             employeeListPage.searchEmployeeById(employeeId);
-            // PIM_08 đã xóa trong test, PIM_04 không lưu được: không còn gì để xóa
-            if (!employeeListPage.isEmployeeRowDisplayed(employeeId)) {
+            // PIM_08 đã xóa trong test, PIM_04 không lưu được: không còn gì để xóa.
+            // Site chậm, chưa có kết quả tìm thì hàm ném lỗi, xuống catch để ghi cảnh báo
+            if (!employeeListPage.isEmployeeFoundAfterSearch()) {
                 log.info("Không còn nhân viên {}, bỏ qua bước xóa", employeeId);
                 return;
             }

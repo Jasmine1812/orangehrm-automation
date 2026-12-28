@@ -43,22 +43,29 @@ public class LeaveSteps {
 
     @When("The user adds {string} days of {string} leave entitlement for the employee")
     public void theUserAddsLeaveEntitlementForTheEmployee(String entitlement, String leaveType) {
-        Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        AddEntitlementPageObject addEntitlementPage = openLeaveModule()
-                .openTopbarSubMenu("Entitlements", "Add Entitlements", AddEntitlementPageObject.class);
-        addEntitlementPage.selectItemInEmployeeNameAutocomplete(employee.fullName());
-        addEntitlementPage.selectItemInLeaveTypeDropdown(leaveType);
-        // Chọn kỳ phép chứa ngày sẽ xin nghỉ: chạy cuối năm thì ngày làm việc kế tiếp có thể sang năm sau
-        addEntitlementPage.selectItemInLeavePeriodDropdown(DateHelper.getLeavePeriod(DateHelper.getNextWorkingDay()));
-        addEntitlementPage.inputToEntitlementTextbox(entitlement);
-        entitlementsPage = addEntitlementPage.clickToSaveAndConfirmButton();
+        // Kỳ phép chứa ngày sẽ xin nghỉ: chạy cuối năm thì ngày làm việc kế tiếp có thể sang năm sau
+        addLeaveEntitlement(entitlement, leaveType, DateHelper.getLeavePeriod(DateHelper.getNextWorkingDay()));
     }
 
     // Tiền điều kiện: cấp phép và chờ sang danh sách entitlement để chắc đã lưu
     @Given("The employee has been given {string} days of {string} leave")
     public void theEmployeeHasBeenGivenLeave(String entitlement, String leaveType) {
-        theUserAddsLeaveEntitlementForTheEmployee(entitlement, leaveType);
-        entitlementsPage.waitForEntitlementsPageLoaded();
+        // Bình thường chỉ có 1 kỳ; chạy ngày 31/12 thì cấp cho cả kỳ hiện tại và kỳ sau
+        for (String leavePeriod : DateHelper.getLeavePeriodsForNextWorkingDay()) {
+            addLeaveEntitlement(entitlement, leaveType, leavePeriod);
+            entitlementsPage.waitForEntitlementsPageLoaded();
+        }
+    }
+
+    private void addLeaveEntitlement(String entitlement, String leaveType, String leavePeriod) {
+        Employee employee = context.getScenarioContext().get("employee", Employee.class);
+        AddEntitlementPageObject addEntitlementPage = openLeaveModule()
+                .openTopbarSubMenu("Entitlements", "Add Entitlements", AddEntitlementPageObject.class);
+        addEntitlementPage.selectItemInEmployeeNameAutocomplete(employee.fullName());
+        addEntitlementPage.selectItemInLeaveTypeDropdown(leaveType);
+        addEntitlementPage.selectItemInLeavePeriodDropdown(leavePeriod);
+        addEntitlementPage.inputToEntitlementTextbox(entitlement);
+        entitlementsPage = addEntitlementPage.clickToSaveAndConfirmButton();
     }
 
     // ===== Assign Leave (Admin) =====
@@ -68,19 +75,20 @@ public class LeaveSteps {
         assignLeavePage = openLeaveModule().openTopbarMenu("Assign Leave", AssignLeavePageObject.class);
     }
 
-    @When("The user selects the employee and the leave type {string}")
-    public void theUserSelectsTheEmployeeAndTheLeaveType(String leaveType) {
+    // Nhập cả ngày trước khi kiểm số dư, vì số dư tính theo kỳ phép chứa ngày nghỉ
+    @When("The user enters one working day of {string} leave for the employee")
+    public void theUserEntersOneWorkingDayOfLeaveForTheEmployee(String leaveType) {
         Employee employee = context.getScenarioContext().get("employee", Employee.class);
-        assignLeavePage.selectItemInEmployeeNameAutocomplete(employee.fullName());
-        assignLeavePage.selectItemInLeaveTypeDropdown(leaveType);
-    }
-
-    @When("The user assigns one working day of {string} leave")
-    public void theUserAssignsOneWorkingDayOfLeave(String leaveType) {
         LeaveRequest leaveRequest = createOneDayLeaveRequest(leaveType);
+        assignLeavePage.selectItemInEmployeeNameAutocomplete(employee.fullName());
+        assignLeavePage.selectItemInLeaveTypeDropdown(leaveRequest.leaveType());
         assignLeavePage.inputToFromDateTextbox(leaveRequest.fromDate());
         assignLeavePage.inputToToDateTextbox(leaveRequest.toDate());
         assignLeavePage.inputToCommentsTextarea(leaveRequest.comment());
+    }
+
+    @When("The user submits the assigned leave")
+    public void theUserSubmitsTheAssignedLeave() {
         assignLeavePage.clickToAssignButton();
     }
 
