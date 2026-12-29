@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 28/12/2026)
+## Tiến độ (cập nhật 29/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -196,9 +196,13 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       Mới thử script ở máy bằng file rerun giả, chưa thấy chạy thật trên GitHub (chỉ hiện khi có test fail).
     - Chrome headless: 31/31 pass (3 nhóm song song ở bản sao); thêm 6 scenario với mạng chậm giả lập (+600ms mỗi request): 6/6 pass.
       Sau khi sửa lại hook: chạy lại PIM_03, PIM_04, PIM_08 pass, không còn cảnh báo. Chưa chạy Firefox, Edge.
-- [x] Bước 19: chạy lại Firefox, Edge và sửa lỗi chờ chuyển trang (28/12/2026, người dùng yêu cầu Claude sửa). Chưa commit.
+- [x] Bước 19: chạy lại Firefox, Edge và sửa lỗi chờ chuyển trang (28/12/2026, người dùng yêu cầu Claude sửa). Đã commit (17aae40).
     - Chạy code 3b94e80: Edge 31/31, Firefox 30/31 (Leave_01 fail, ô Employee Name trống ở Add Entitlements).
     - Nguyên nhân: `clickAndWaitForPageLoad` chờ link vừa bấm stale, nhưng link trong menu con biến mất ngay khi menu đóng, lúc trang cũ vẫn còn;
       test gõ vào trang Leave List cũ rồi trang mới tải làm ô trống. Lặp lại được trên Firefox, có thể xảy ra ở mọi browser.
     - Sửa: chờ thẻ `html` của trang cũ stale; click qua `clickToElement` (có thử lại khi stale).
     - Sau khi sửa: Chrome, Firefox, Edge đều 31/31 (headless, chạy song song ở bản sao project); lặp lại thao tác gây lỗi trên Firefox 44 lần không lỗi.
+- [x] Bước 20: tài liệu thiết kế `docs/thiet-ke-framework.md` (29/12/2026, Claude viết). Chưa commit.
+    - Gồm: mục tiêu, sơ đồ các tầng, quyết định thiết kế, vòng đời scenario, dữ liệu test, CI, kết quả PoC, thay đổi sau PoC, giới hạn, mở rộng.
+    - README: bỏ 2 giới hạn đã cũ (Edge chưa chạy, lỗi ngày 31/12), thêm link tới tài liệu thiết kế.
+    - Skill: mục Verify và bảng "Quyết định đã chốt" đổi sang giai đoạn 2 cho khớp code.

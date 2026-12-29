@@ -3,11 +3,13 @@
 Framework kiểm thử tự động giao diện web cho [OrangeHRM](https://opensource-demo.orangehrmlive.com),
 viết bằng **Java + Selenium + Cucumber (BDD)**, chạy bằng **TestNG**, báo cáo bằng **Allure**.
 
-- 31 test, 5 module: Login, PIM, Admin (User Management), Leave, My Info
+- 30 test case (31 lượt chạy), 5 module: Login, PIM, Admin (User Management), Leave, My Info
 - Page Object Model tách locator (PageUI) khỏi thao tác (PageObject)
 - Mỗi test tự tạo dữ liệu riêng (DataFaker) và tự dọn sau khi chạy, nên chạy được trên site demo dùng chung
 - Chụp ảnh khi fail, chạy lại test fail, log bằng Log4j2
-- Chạy trên Chrome và Firefox, có chế độ headless
+- Chạy trên Chrome, Firefox và Edge, có chế độ headless
+
+Tài liệu thiết kế: [docs/thiet-ke-framework.md](docs/thiet-ke-framework.md)
 
 ## Công nghệ
 
@@ -68,7 +70,7 @@ testng.xml → Runner → Feature → Step definitions → Page Object → BaseP
 ## Yêu cầu
 
 - JDK 25, Maven 3.9+
-- Chrome hoặc Firefox (driver do Selenium Manager tự tải)
+- Chrome, Firefox hoặc Edge (driver do Selenium Manager tự tải)
 - Allure CLI nếu muốn mở report (`allure --version`)
 
 ## Cấu hình
@@ -138,7 +140,5 @@ allure serve target/allure-results
 
 - Site demo dùng chung: thỉnh thoảng dữ liệu do test tạo bị người khác xóa hoặc site reset giữa chừng, khiến test fail
   không do lỗi code. Chạy lại bằng `RerunFailedRunner`.
-- Chưa chạy trên Edge.
 - Chạy tuần tự (khoảng 14 phút trên Chrome headless). `DriverFactory` dùng `ThreadLocal` nên có thể bật chạy song song,
   nhưng không nên chạy song song nặng lên site demo.
-- Chạy vào ngày 31/12 thì ngày nghỉ rơi sang năm sau, Leave_02/Leave_07 có thể fail do số dư phép tính theo kỳ hiện tại.

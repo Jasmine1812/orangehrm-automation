@@ -37,7 +37,7 @@ chính thức https://opensource-demo.orangehrmlive.com (tài khoản Admin / ad
 | Hằng cố định    | `GlobalConstants`: đường dẫn thư mục, timeout mặc định (không để url, mật khẩu)                                                   |
 | Report          | Allure (`allure-cucumber7-jvm`) + log4j2                                                                                          |
 | Chạy            | Tuần tự, nhưng thiết kế sẵn để bật song song                                                                                      |
-| Verify          | Giai đoạn 1 kết hợp hard/soft; giai đoạn 2 soft assert cả scenario                                                                |
+| Verify          | Soft assert cả scenario, `assertAll()` một lần trong `@After` (giai đoạn 2)                                                       |
 | Test data       | DataFaker cho dữ liệu cần duy nhất, JSON cho dữ liệu cố định; test tự tạo, tự dọn                                                 |
 | Module đầu tiên | Login, PIM, Admin (User Management), Leave, My Info                                                                               |
 
@@ -109,10 +109,13 @@ orangehrm-automation/
 
 ## Verify
 
-- **Giai đoạn 1 (hiện tại)**: mỗi bước Then dùng hard assert. Bước kiểm nhiều field dùng `SoftAssert` lấy từ
-  ScenarioContext và gọi `assertAll()` ở cuối chính bước đó.
-- **Giai đoạn 2 (khi xong các module đầu)**: mọi bước Then dùng `SoftAssert`, bỏ `assertAll()` trong step, gọi một lần
-  trong `@After`. Mỗi assert phải có message dạng "[Module] - [field]" vì lỗi chỉ được báo ở `@After`.
+- **Hiện tại (giai đoạn 2, từ 18/12/2026)**: mọi bước Then ghi vào `SoftAssert` của ScenarioContext qua hàm
+  `private SoftAssert verify()` trong class Steps. Không dùng `org.testng.Assert`, không gọi `assertAll()` trong step.
+- `Hooks.verifyAllSoftAssertions` (`@After(order = 3)`) gọi `assertAll()` một lần, chạy trước chụp ảnh (2), dọn dữ liệu
+  (1), đóng browser (0). Ảnh khi fail là màn hình cuối scenario.
+- Mỗi assert phải có message dạng "[Module] - [field]" vì lỗi chỉ được báo ở `@After`.
+- Khi dựng framework mới cho web app khác: có thể bắt đầu bằng giai đoạn 1 (hard assert ở mỗi bước Then, bước kiểm nhiều
+  field dùng `SoftAssert` + `assertAll()` cuối bước), xong các module đầu thì chuyển sang giai đoạn 2.
 
 ## Dữ liệu trên site demo
 
