@@ -206,8 +206,10 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
     - Gồm: mục tiêu, sơ đồ các tầng, quyết định thiết kế, vòng đời scenario, dữ liệu test, CI, kết quả PoC, thay đổi sau PoC, giới hạn, mở rộng.
     - README: bỏ 2 giới hạn đã cũ (Edge chưa chạy, lỗi ngày 31/12), thêm link tới tài liệu thiết kế.
     - Skill: mục Verify và bảng "Quyết định đã chốt" đổi sang giai đoạn 2 cho khớp code.
-- [x] Bước 21: hướng dẫn sử dụng `docs/huong-dan-su-dung.md` (30/12/2026, người dùng yêu cầu Claude viết). Chưa commit.
+- [x] Bước 21: hướng dẫn sử dụng `docs/huong-dan-su-dung.md` (30/12/2026, người dùng yêu cầu Claude viết). Đã commit (f0794f2).
     - Gồm: cài đặt, cấu hình, chạy test, đọc báo cáo, viết test mới, lỗi thường gặp. README thêm link, sửa yêu cầu Maven 3.9+ thành 3.8+ (máy dùng 3.8.7).
     - Ví dụ "viết test mới" là module Directory, chỉ có trong tài liệu, chưa thêm vào project. Đã chạy ở bản sao: pass trên Chrome, Firefox, Edge (headless).
     - Đặc điểm site: ô Employee Name ở Directory không gợi ý khi gõ họ tên đầy đủ (gặp 1 lần), gõ họ rồi chọn đúng tên thì được.
     - Gõ sai tag thì Maven chạy 0 test mà vẫn BUILD SUCCESS.
+- [x] Bước 22: báo cáo tổng kết `docs/bao-cao-tong-ket.md` (30/12/2026, người dùng yêu cầu Claude viết, cho task ngày 31/12). Chưa commit.
+    - Gồm: tóm tắt, phạm vi, kết quả, đối chiếu kế hoạch, bài học, giới hạn, lộ trình áp dụng (viết chung, chưa gắn dự án; thời gian là ước lượng).

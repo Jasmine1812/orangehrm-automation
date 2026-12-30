@@ -13,6 +13,7 @@ Tài liệu:
 
 - [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md): cài đặt, cấu hình, chạy test, đọc báo cáo, viết test mới
 - [Tài liệu thiết kế](docs/thiet-ke-framework.md): kiến trúc, quyết định thiết kế, kết quả PoC
+- [Báo cáo tổng kết](docs/bao-cao-tong-ket.md): kết quả PoC, bài học, đề xuất lộ trình áp dụng
 
 ## Công nghệ
 
