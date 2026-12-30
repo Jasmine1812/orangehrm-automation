@@ -9,7 +9,10 @@ viết bằng **Java + Selenium + Cucumber (BDD)**, chạy bằng **TestNG**, b�
 - Chụp ảnh khi fail, chạy lại test fail, log bằng Log4j2
 - Chạy trên Chrome, Firefox và Edge, có chế độ headless
 
-Tài liệu thiết kế: [docs/thiet-ke-framework.md](docs/thiet-ke-framework.md)
+Tài liệu:
+
+- [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md): cài đặt, cấu hình, chạy test, đọc báo cáo, viết test mới
+- [Tài liệu thiết kế](docs/thiet-ke-framework.md): kiến trúc, quyết định thiết kế, kết quả PoC
 
 ## Công nghệ
 
@@ -69,7 +72,7 @@ testng.xml → Runner → Feature → Step definitions → Page Object → BaseP
 
 ## Yêu cầu
 
-- JDK 25, Maven 3.9+
+- JDK 25, Maven 3.8+
 - Chrome, Firefox hoặc Edge (driver do Selenium Manager tự tải)
 - Allure CLI nếu muốn mở report (`allure --version`)
 

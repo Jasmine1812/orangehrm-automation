@@ -29,7 +29,7 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
   maven-compiler-plugin 3.14.1, maven-surefire-plugin 3.5.6 (chạy testng.xml).
 - Không dùng WebDriverManager (dùng Selenium Manager), không implicit wait, không Thread.sleep.
 
-## Tiến độ (cập nhật 29/12/2026)
+## Tiến độ (cập nhật 30/12/2026)
 - [x] Bước 1: project Maven, `.gitignore`, `pom.xml`, `testng.xml` (suite rỗng). Đã commit.
 - [x] Bước 2: `src/main/resources/config.properties` (url, browser, headless, admin.username, admin.password,
       timeout.short, timeout.long) + `config/ConfigReader` (ưu tiên -D, getInt, getBoolean).
@@ -202,7 +202,12 @@ Quy tắc chi tiết (các tầng, cây thư mục, thứ tự dựng, checklist
       test gõ vào trang Leave List cũ rồi trang mới tải làm ô trống. Lặp lại được trên Firefox, có thể xảy ra ở mọi browser.
     - Sửa: chờ thẻ `html` của trang cũ stale; click qua `clickToElement` (có thử lại khi stale).
     - Sau khi sửa: Chrome, Firefox, Edge đều 31/31 (headless, chạy song song ở bản sao project); lặp lại thao tác gây lỗi trên Firefox 44 lần không lỗi.
-- [x] Bước 20: tài liệu thiết kế `docs/thiet-ke-framework.md` (29/12/2026, Claude viết). Chưa commit.
+- [x] Bước 20: tài liệu thiết kế `docs/thiet-ke-framework.md` (29/12/2026, Claude viết). Đã commit (09a632c).
     - Gồm: mục tiêu, sơ đồ các tầng, quyết định thiết kế, vòng đời scenario, dữ liệu test, CI, kết quả PoC, thay đổi sau PoC, giới hạn, mở rộng.
     - README: bỏ 2 giới hạn đã cũ (Edge chưa chạy, lỗi ngày 31/12), thêm link tới tài liệu thiết kế.
     - Skill: mục Verify và bảng "Quyết định đã chốt" đổi sang giai đoạn 2 cho khớp code.
+- [x] Bước 21: hướng dẫn sử dụng `docs/huong-dan-su-dung.md` (30/12/2026, người dùng yêu cầu Claude viết). Chưa commit.
+    - Gồm: cài đặt, cấu hình, chạy test, đọc báo cáo, viết test mới, lỗi thường gặp. README thêm link, sửa yêu cầu Maven 3.9+ thành 3.8+ (máy dùng 3.8.7).
+    - Ví dụ "viết test mới" là module Directory, chỉ có trong tài liệu, chưa thêm vào project. Đã chạy ở bản sao: pass trên Chrome, Firefox, Edge (headless).
+    - Đặc điểm site: ô Employee Name ở Directory không gợi ý khi gõ họ tên đầy đủ (gặp 1 lần), gõ họ rồi chọn đúng tên thì được.
+    - Gõ sai tag thì Maven chạy 0 test mà vẫn BUILD SUCCESS.
